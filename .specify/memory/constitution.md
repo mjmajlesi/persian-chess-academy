@@ -1,50 +1,77 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: template (unversioned) → 1.0.0
+- Rationale: Initial ratification of project constitution for Persian Chess Academy.
+- Modified principles:
+  - [PRINCIPLE_1_NAME] → I. آموزش رایگان و ساختار چهارستونی
+  - [PRINCIPLE_2_NAME] → II. فارسی و راست‌به‌چپ درجه‌یک با ایزوله‌سازی LTR
+  - [PRINCIPLE_3_NAME] → III. سطح‌بندی واقعی و مسیر یادگیری پیوسته
+  - [PRINCIPLE_4_NAME] → IV. یادگیری فعال و تعاملی
+  - [PRINCIPLE_5_NAME] → V. سادگی معماری و توسعه مرحله‌ای بر پایه Spec
+- Added sections:
+  - استانداردهای کیفیت محتوا و تجربه کاربری
+  - فرآیند توسعه و دروازه‌های کیفیت
+- Removed sections: None (template placeholders replaced with project-specific governance)
+- Follow-up TODOs: None
+-->
+
+# آکادمی شطرنج فارسی (Persian Chess Academy) Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. آموزش رایگان و ساختار چهارستونی
+تمام آموزش‌های اصلی، تمرین‌ها و مسیرهای یادگیری این وب‌سایت باید (MUST) برای فارسی‌زبانان در همه سطوح رایگان، ساده، خودمانی و قابل‌فهم باقی بمانند. معماری محتوا باید (MUST) حول چهار ستون اصلی سازمان‌دهی شود: گشایش‌ها (Openings)، تاکتیک‌ها و تکنیک‌ها (Tactics & Techniques)، استراتژی‌ها (Strategy) و آخر بازی‌ها (Endgames). هر قابلیت یا محتوای جدید باید (MUST) به یکی از این چهار ستون یا به هدف مستقیم بهبود درک شطرنجی و ریتینگ (ELO) کاربر خدمت کند.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+*دلیل:* هدف اصلی پروژه پر کردن خلأ یک منبع آموزشی فارسی، رایگان و ساختارمند برای رشد واقعی بازیکنان شطرنج است.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. فارسی و راست‌به‌چپ درجه‌یک با ایزوله‌سازی LTR
+زبان اصلی رابط کاربری و محتوای آموزشی باید (MUST) فارسی ساده، صمیمی و در عین حال دقیق باشد. چیدمان عمومی صفحات باید (MUST) کاملاً راست‌به‌چپ (RTL) باشد. تمام اصطلاحات تخصصی انگلیسی و نمادگذاری‌های شطرنجی (مانند حرکت‌ها، PGN، FEN و مختصات خانه‌ها) باید (MUST) در بلاک یا کانتینر مستقل چپ‌به‌راست (`dir="ltr"`) با ایزوله‌سازی دوجهته (bidi isolation) و فونت مشخص انگلیسی/تک‌عرض نمایش داده شوند تا متن‌های ترکیبی فارسی و انگلیسی هرگز به‌هم‌ریخته یا ناخوانا نشوند.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+*دلیل:* در آموزش شطرنج به زبان فارسی، ترکیب کنترل‌نشده متن فارسی با نمادهای حرکتی (`1. e4 e5 2. Nf3`) مستقیماً خوانایی و فهم درس را خراب می‌کند.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. سطح‌بندی واقعی و مسیر یادگیری پیوسته
+هر درس باید (MUST) پیش از انتشار، این فراداده‌ها را به‌صورت شفاف مشخص کند: سطح یا بازه ریتینگ هدف (ELO)، پیش‌نیازها، هدف یادگیری و زمان تقریبی مطالعه. محتوای سایت باید (MUST) به‌شکل مسیر یادگیری مرحله‌به‌مرحله سازمان‌دهی شود، نه مجموعه‌ای پراکنده از مقاله‌های بدون ارتباط. کاربر مبتدی نباید (MUST NOT) بدون توضیح قبلی یا لینک به تعریف مربوطه، با اصطلاح فنی تعریف‌نشده یا پرش ناگهانی در سطح دشواری روبه‌رو شود.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+*دلیل:* پیشرفت واقعی در شطرنج نیازمند پایه‌سازی پله‌پله است؛ پرش‌های ناگهانی باعث سردرگمی و رها شدن یادگیری توسط بازیکن مبتدی می‌شود.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. یادگیری فعال و تعاملی
+خواندن متن به‌تنهایی کافی نیست. هر درس اصلی باید (MUST) شامل این پنج مؤلفه باشد، مگر اینکه دلیل مشخصی برای استثنا در فایل مشخصات (Spec) همان درس ثبت و تأیید شده باشد:
+1. دیاگرام واضح یا صفحه‌شطرنج تعاملی
+2. مثال روشن و قابل‌دنبال‌کردن
+3. حداقل یک تمرین با پاسخ مشخص و بازخورد آموزشی
+4. بیان اشتباه‌های رایج مرتبط با موضوع
+5. جمع‌بندی کوتاه و قابل‌مرور
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+*دلیل:* مهارت شطرنجی از طریق دیدن موقعیت، فکر کردن و امتحان کردن حرکت شکل می‌گیرد، نه صرفاً از طریق مطالعه غیرفعال متن.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. سادگی معماری و توسعه مرحله‌ای بر پایه Spec
+پیاده‌سازی باید (MUST) با ساده‌ترین معماری ممکن که نیاز کاربر را حل می‌کند آغاز شود و از پیچیدگی زودرس (مانند بک‌اند سنگین، ثبت‌نام اجباری یا زیرساخت پرهزینه در نسخه اولیه) پرهیز کند. هر قابلیت مهم باید (MUST) پیش از شروع کدنویسی دارای مشخصات (Spec)، برنامه (Plan) و فهرست وظایف (Tasks) مشخص باشد.
+
+*دلیل:* حفظ تمرکز روی خروجی کاربردی و کم‌هزینه، ریسک نیمه‌کاره‌ماندن پروژه و رشد بی‌رویه دامنه (Scope Creep) را کاهش می‌دهد.
+
+## استانداردهای کیفیت محتوا و تجربه کاربری
+
+- **دقت شطرنجی:** هر موقعیت (FEN) و دنباله حرکتی (SAN/PGN) در درس‌ها و تمرین‌ها باید (MUST) از نظر قوانین شطرنج معتبر باشد و قبل از انتشار بازبینی شود.
+- **طراحی واکنش‌گرا و موبایل‌فرست:** صفحات درس و تمرین باید (MUST) روی نمایشگر گوشی موبایل و دسکتاپ بدون اسکرول افقی مزاحم و با خوانایی کامل قابل استفاده باشند.
+- **سازگاری اصطلاحات:** برای هر اصطلاح انگلیسی پرتکرار، معادل فارسی ثابتی در سراسر سایت به کار رود تا کاربر در مسیرهای مختلف با نام‌گذاری متناقض روبه‌رو نشود.
+- **دسترس‌پذیری و کنتراست:** فونت فارسی، اندازه متن، کنتراست رنگ‌ها و نمایش مهره‌ها روی صفحه باید (MUST) برای مطالعه طولانی‌مدت راحت و واضح باشند.
+- **رایگان بودن هسته آموزشی:** هیچ درس، پازل یا تمرین پایه‌ای در چهار ستون اصلی نباید (MUST NOT) پشت دیوار پرداخت یا ثبت‌نام اجباری قرار بگیرد.
+
+## فرآیند توسعه و دروازه‌های کیفیت
+
+- **چرخه Spec-Driven Development:** برای هر قابلیت یا بخش جدید، ترتیب مراحل `/speckit.specify` ← `/speckit.clarify` (در صورت نیاز) ← `/speckit.plan` ← `/speckit.tasks` ← `/speckit.implement` ← `/speckit.converge` رعایت می‌شود.
+- **دروازه بررسی پیش از ادغام:** هر تغییر در کد یا محتوا پیش از ثبت نهایی باید (MUST) با پنج اصل این منشور تطبیق داده شود؛ به‌ویژه رعایت جهت RTL/LTR، کامل‌بودن فراداده‌های درس و وجود مؤلفه‌های یادگیری فعال.
+- **انضباط گیت:** تغییرات باید (MUST) با پیام‌های کامیت روشن و مرحله‌ای روی مخزن Git ثبت شوند و فایل‌های محلی ابزار ایجنت (مانند `.opencode/`) از کامیت مستثنا بمانند.
+- **توجیه پیچیدگی:** افزودن هر وابستگی جدید، سرویس بیرونی یا لایه معماری اضافه باید (SHOULD) دلیل مشخص و مکتوب در فایل پلن همان قابلیت داشته باشد.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- **برتری منشور:** این منشور بر تمام قراردادها، قالب‌ها و تصمیم‌های اجرایی دیگر پروژه اولویت دارد. در صورت تعارض میان یک Spec یا Plan با این منشور، اصلاح آن تا زمان رفع تعارض الزامی است.
+- **فرآیند اصلاح:** هر تغییر در این منشور باید (MUST) با پیشنهاد روشن، ثبت دلیل تغییر، به‌روزرسانی شماره نسخه و بازبینی تأثیر آن بر اسناد و Specهای موجود انجام شود.
+- **سیاست نسخه‌گذاری معنایی (Semantic Versioning):**
+  - **MAJOR:** حذف یا بازتعریف ناسازگار با اصول یا قواعد حاکمیتی قبلی.
+  - **MINOR:** افزودن اصل یا بخش جدید، یا گسترش معنادار الزامات موجود.
+  - **PATCH:** اصلاحات نگارشی، شفاف‌سازی یا بهبود عبارات بدون تغییر در قواعد اجرایی.
+- **بازبینی انطباق:** پیش از شروع هر فاز جدید و در زمان بررسی خروجی `/speckit.implement` و `/speckit.converge`، انطباق با اصول این منشور بررسی می‌شود.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
