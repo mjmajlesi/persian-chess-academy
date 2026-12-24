@@ -1,5 +1,6 @@
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function PlaceholderPage({ title }: { title: string }) {
@@ -16,7 +17,7 @@ export function App() {
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<PlaceholderPage title="آکادمی شطرنج فارسی" />} />
+          <Route index element={<HomePage />} />
           <Route path="/pillar/:pillarId" element={<PlaceholderPage title="ستون آموزشی" />} />
           <Route path="/lesson/:lessonId" element={<PlaceholderPage title="صفحه درس" />} />
           <Route path="/glossary" element={<PlaceholderPage title="واژه‌نامه شطرنج" />} />
