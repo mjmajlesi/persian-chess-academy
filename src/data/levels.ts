@@ -4,14 +4,14 @@ export const LEVELS: LevelInfo[] = [
   {
     id: 'beginner',
     labelFa: 'مبتدی',
-    eloRange: '400–800',
+    eloRange: '400–799',
     description: 'مفاهیم پایه و قوانین طلایی برای شروع مطمئن.',
     order: 1
   },
   {
     id: 'intermediate',
     labelFa: 'متوسط',
-    eloRange: '800–1400',
+    eloRange: '800–1399',
     description: 'تکنیک‌ها و برنامه‌های کاربردی برای بردن بازی‌های روزمره.',
     order: 2
   },

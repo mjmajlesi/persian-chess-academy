@@ -4,6 +4,11 @@ export type LevelId = 'beginner' | 'intermediate' | 'advanced';
 
 export type BoardOrientation = 'white' | 'black';
 
+export interface ContentSource {
+  origin: string;
+  license: string;
+}
+
 export interface Pillar {
   id: PillarId;
   titleFa: string;
@@ -43,6 +48,7 @@ export interface Exercise {
   hint: string;
   wrongFeedback: string;
   explanation: string;
+  source: ContentSource;
 }
 
 export interface Lesson {
@@ -60,6 +66,7 @@ export interface Lesson {
   exercises: Exercise[];
   commonMistakes: string[];
   summary: string[];
+  source: ContentSource;
   structuralException?: string;
 }
 

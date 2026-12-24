@@ -21,8 +21,8 @@ type LevelId = 'beginner' | 'intermediate' | 'advanced';
 
 | `LevelId` | Label (FA) | ELO Range |
 |-----------|------------|-----------|
-| `beginner` | مبتدی | `400–800` |
-| `intermediate` | متوسط | `800–1400` |
+| `beginner` | مبتدی | `400–799` |
+| `intermediate` | متوسط | `800–1399` |
 | `advanced` | پیشرفته‌تر | `1400+` |
 
 ## 3. InteractiveExample (مثال شطرنجی)
@@ -54,6 +54,14 @@ type LevelId = 'beginner' | 'intermediate' | 'advanced';
 | `hint` | `string` | Yes | سرنخ فارسی کوتاه |
 | `wrongFeedback` | `string` | Yes | بازخورد راهنمای حرکت اشتباه |
 | `explanation` | `string` | Yes | توضیح آموزشی دلیل درستی پاسخ |
+| `source` | `ContentSource` | Yes | مبدأ و مجوز تمرین (`origin` و `license` جدا از هم) |
+
+### ContentSource (اطلاعات منبع و مجوز)
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `origin` | `string` | Yes | مبدأ محتوا (مثلاً «تألیف اختصاصی آکادمی شطرنج فارسی» یا ارجاع دقیق به بازی/منبع) |
+| `license` | `string` | Yes | نام مجوز محتوا (برای محتوای تألیفی درس‌ها: `CC BY-SA 4.0`؛ مجوز کد پروژه جداگانه `MIT` است) |
 
 ## 5. Lesson (درس)
 
@@ -63,7 +71,7 @@ type LevelId = 'beginner' | 'intermediate' | 'advanced';
 | `title` | `string` | Yes | عنوان فارسی درس |
 | `pillarId` | `PillarId` | Yes | یکی از ۴ ستون اصلی |
 | `level` | `LevelId` | Yes | یکی از ۳ سطح ELO |
-| `eloRange` | `string` | Yes | بازه ELO هدف (مثلاً `400–800`) |
+| `eloRange` | `string` | Yes | بازه ELO هدف (مثلاً `400–799`) |
 | `order` | `number` | Yes | ترتیب در مسیر یادگیری همان ستون |
 | `estimatedMinutes` | `number` | Yes | عدد مثبت (زمان تقریبی مطالعه) |
 | `prerequisites` | `string[]` | Yes | آرایه‌ای از شناسه درس‌های پیش‌نیاز (می‌تواند خالی باشد `[]`) |
@@ -73,6 +81,7 @@ type LevelId = 'beginner' | 'intermediate' | 'advanced';
 | `exercises` | `Exercise[]` | Yes | حداقل 1 تمرین تک‌حرکتی (مگر با `structuralException`) |
 | `commonMistakes` | `string[]` | Yes | حداقل 1 اشتباه رایج (مگر با `structuralException`) |
 | `summary` | `string[]` | Yes | نکات کوتاه جمع‌بندی / قانون طلایی |
+| `source` | `ContentSource` | Yes | مبدأ و مجوز درس (`origin` و `license` جدا از هم) |
 | `structuralException` | `string` | No | دلیل مستند در صورت نبودن هر یک از مؤلفه‌های یادگیری فعال |
 
 ## 6. GlossaryTerm (مدخل واژه‌نامه)
@@ -110,7 +119,7 @@ interface UserProgress {
 
 ## 8. نقشه ۱۲ درس اولیه MVP
 
-| ستون | مبتدی (`400–800`) | متوسط (`800–1400`) | پیشرفته‌تر (`1400+`) |
+| ستون | مبتدی (`400–799`) | متوسط (`800–1399`) | پیشرفته‌تر (`1400+`) |
 |------|-------------------|-------------------|---------------------|
 | **گشایش‌ها** | کنترل مرکز و توسعه مهره‌ها | گشایش ایتالیایی و ایده‌های آن | درک ساختار پیاده در گشایش سیسیلی |
 | **تاکتیک‌ها** | چنگال (Fork) — حمله هم‌زمان | میخ‌کوب (Pin) و بهره‌برداری از آن | حمله کشف‌دار و کیش دوگانه |
