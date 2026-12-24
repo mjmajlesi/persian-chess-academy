@@ -1,0 +1,28 @@
+import { HashRouter, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <section className="card">
+      <h1 style={{ marginTop: 0 }}>{title}</h1>
+      <p style={{ marginBottom: 0 }}>این صفحه در تسک بعدی تکمیل می‌شود.</p>
+    </section>
+  );
+}
+
+export function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<PlaceholderPage title="آکادمی شطرنج فارسی" />} />
+          <Route path="/pillar/:pillarId" element={<PlaceholderPage title="ستون آموزشی" />} />
+          <Route path="/lesson/:lessonId" element={<PlaceholderPage title="صفحه درس" />} />
+          <Route path="/glossary" element={<PlaceholderPage title="واژه‌نامه شطرنج" />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}

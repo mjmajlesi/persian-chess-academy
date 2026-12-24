@@ -24,9 +24,9 @@ description: "Task list for Persian Chess Academy MVP implementation"
 
 **Purpose**: آماده‌سازی پروژه React 19 + TypeScript + Vite و وابستگی‌های پایه
 
-- [ ] T001 مقداردهی اولیه پروژه در `package.json`، `tsconfig.json`، `vite.config.ts` و نصب وابستگی‌های `react`, `react-dom`, `react-router-dom`, `chess.js` و ابزارهای توسعه (`typescript`, `vite`, `@vitejs/plugin-react`, `vitest`, `@types/react`, `@types/react-dom`) — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
-- [ ] T002 تنظیم `index.html` با `<html lang="fa" dir="rtl">`، عنوان فارسی «آکادمی شطرنج فارسی»، فونت فارسی `Vazirmatn` و فایل ورودی `src/main.tsx` — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
-- [ ] T003 [P] ایجاد استایل پایه، توکن‌های رنگ/فاصله، تایپوگرافی RTL/LTR (`.ltr-token` با `dir="ltr"` و `unicode-bidi: isolate`) و قواعد واکنش‌گرا در `src/index.css` برای نمایش بدون اسکرول افقی از عرض `360px` تا `1280px+` — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
+- [x] T001 مقداردهی اولیه پروژه در `package.json`، `tsconfig.json`، `vite.config.ts` و نصب وابستگی‌های `react`, `react-dom`, `react-router-dom`, `chess.js` و ابزارهای توسعه (`typescript`, `vite`, `@vitejs/plugin-react`, `vitest`, `@types/react`, `@types/react-dom`) — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
+- [x] T002 تنظیم `index.html` با `<html lang="fa" dir="rtl">`، عنوان فارسی «آکادمی شطرنج فارسی»، فونت فارسی `Vazirmatn` و فایل ورودی `src/main.tsx` — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
+- [x] T003 [P] ایجاد استایل پایه، توکن‌های رنگ/فاصله، تایپوگرافی RTL/LTR (`.ltr-token` با `dir="ltr"` و `unicode-bidi: isolate`) و قواعد واکنش‌گرا در `src/index.css` برای نمایش بدون اسکرول افقی از عرض `360px` تا `1280px+` — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
 
 ---
 
@@ -34,10 +34,10 @@ description: "Task list for Persian Chess Academy MVP implementation"
 
 **Purpose**: زیرساخت مشترک که تمام سناریوهای کاربری به آن وابسته‌اند
 
-- [ ] T004 تعریف تایپ‌های دقیق `Pillar`, `PillarId`, `LevelId`, `InteractiveExample`, `ExampleMove`, `Exercise`, `Lesson`, `GlossaryTerm`, `UserProgress` در `src/types/chess-content.ts` مطابق `data-model.md` — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
-- [ ] T005 [P] ایجاد داده‌های ثابت چهار ستون (`openings`, `tactics`, `strategy`, `endgames`) در `src/data/pillars.ts` و سه سطح ELO (`beginner`: `400–800`, `intermediate`: `800–1400`, `advanced`: `1400+`) در `src/data/levels.ts` — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
-- [ ] T006 [P] ساخت کامپوننت `src/components/RichText.tsx` برای رندر متن فارسی همراه با ایزوله‌سازی LTR توکن‌های داخل بک‌تیک `` `...` `` با تگ `<bdi dir="ltr" className="ltr-token">` و فونت انگلیسی/تک‌عرض — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
-- [ ] T007 ساخت قاب اصلی `src/components/Layout.tsx` (هدر، لینک چهار ستون + واژه‌نامه، منوی مناسب موبایل، فوتر رایگان) و پیکربندی `HashRouter` و مسیرهای اصلی در `src/App.tsx` (به‌همراه صفحه `src/pages/NotFoundPage.tsx`) — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
+- [x] T004 تعریف تایپ‌های دقیق `Pillar`, `PillarId`, `LevelId`, `InteractiveExample`, `ExampleMove`, `Exercise`, `Lesson`, `GlossaryTerm`, `UserProgress` در `src/types/chess-content.ts` مطابق `data-model.md` — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
+- [x] T005 [P] ایجاد داده‌های ثابت چهار ستون (`openings`, `tactics`, `strategy`, `endgames`) در `src/data/pillars.ts` و سه سطح ELO (`beginner`: `400–800`, `intermediate`: `800–1400`, `advanced`: `1400+`) در `src/data/levels.ts` — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
+- [x] T006 [P] ساخت کامپوننت `src/components/RichText.tsx` برای رندر متن فارسی همراه با ایزوله‌سازی LTR توکن‌های داخل بک‌تیک `` `...` `` با تگ `<bdi dir="ltr" className="ltr-token">` و فونت انگلیسی/تک‌عرض — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
+- [x] T007 ساخت قاب اصلی `src/components/Layout.tsx` (هدر، لینک چهار ستون + واژه‌نامه، منوی مناسب موبایل، فوتر رایگان) و پیکربندی `HashRouter` و مسیرهای اصلی در `src/App.tsx` (به‌همراه صفحه `src/pages/NotFoundPage.tsx`) — پس از اتمام این تسک متوقف شو (STOP)، گزارش کارهای انجام‌شده را بنویس و فقط پس از تأیید کاربر به تسک بعدی برو.
 
 **Checkpoint**: پایه پروژه، تایپ‌ها، RTL/LTR و مسیریابی آماده است.
 
