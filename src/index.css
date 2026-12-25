@@ -360,6 +360,103 @@ select {
   user-select: none;
 }
 
+.board-square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--sq-light);
+  color: var(--text);
+  cursor: default;
+}
+
+.board-square.is-light {
+  background: var(--sq-light);
+}
+
+.board-square.is-dark {
+  background: var(--sq-dark);
+}
+
+.board-square.is-last-move::before,
+.board-square.is-selected::before,
+.board-square.is-correct::before,
+.board-square.is-wrong::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.board-square.is-last-move::before {
+  background: var(--sq-last-move);
+}
+
+.board-square.is-selected::before {
+  background: var(--sq-selected);
+}
+
+.board-square.is-correct::before {
+  background: var(--sq-correct);
+}
+
+.board-square.is-wrong::before {
+  background: var(--sq-wrong);
+}
+
+.board-square.is-interactive {
+  cursor: pointer;
+}
+
+.board-square.is-interactive:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+.board-piece-svg {
+  position: relative;
+  z-index: 1;
+  width: 84%;
+  height: 84%;
+  pointer-events: none;
+}
+
+.board-coord {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--font-ltr);
+  font-size: clamp(9px, 2.2vw, 11px);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.board-square.is-light .board-coord {
+  color: #5b724f;
+}
+
+.board-square.is-dark .board-coord {
+  color: #f4ebd8;
+}
+
+.board-coord-rank {
+  top: 2px;
+  left: 3px;
+}
+
+.board-coord-file {
+  bottom: 2px;
+  right: 3px;
+}
+
 /* Lesson layout */
 .lesson-meta-grid {
   display: grid;

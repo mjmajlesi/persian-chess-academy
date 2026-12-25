@@ -1,0 +1,205 @@
+import { Link, useParams } from 'react-router-dom';
+import { MoveViewer } from '../components/MoveViewer';
+import { RichText } from '../components/RichText';
+import {
+  getAdjacentLessons,
+  getLessonById,
+  getPrerequisiteLessons
+} from '../data/lessons';
+import { getLevelById } from '../data/levels';
+import { getPillarById } from '../data/pillars';
+import { NotFoundPage } from './NotFoundPage';
+
+export function LessonPage() {
+  const { lessonId } = useParams<{ lessonId: string }>();
+  const lesson = lessonId ? getLessonById(lessonId) : undefined;
+
+  if (!lesson) {
+    return <NotFoundPage />;
+  }
+
+  const pillar = getPillarById(lesson.pillarId);
+  const levelInfo = getLevelById(lesson.level);
+  const prerequisites = getPrerequisiteLessons(lesson);
+  const { prev, next } = getAdjacentLessons(lesson.id);
+
+  return (
+    <article>
+      <div className="filter-bar" style={{ marginBottom: '0.9rem' }}>
+        {pillar && (
+          <Link to={`/pillar/${pillar.id}`} className="btn">
+            ← بازگشت به {pillar.titleFa}
+          </Link>
+        )}
+        <Link to="/" className="btn">
+          صفحه اصلی
+        </Link>
+      </div>
+
+      <header className="hero" style={{ marginBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.6rem' }}>
+          {pillar && (
+            <span className="badge">
+              <span aria-hidden="true">{pillar.icon}</span>
+              <span>{pillar.titleFa}</span>
+            </span>
+          )}
+          <span className="badge">درس {lesson.order}</span>
+          {levelInfo && <span className="badge badge-accent">{levelInfo.labelFa}</span>}
+          <bdi dir="ltr" className="ltr-token">
+            {lesson.eloRange}
+          </bdi>
+          <span className="badge">{lesson.estimatedMinutes} دقیقه مطالعه</span>
+        </div>
+
+        <h1 style={{ margin: '0 0 0.7rem' }}>
+          <RichText text={lesson.title} />
+        </h1>
+
+        <div className="lesson-meta-grid">
+          <div className="card" style={{ padding: '0.75rem' }}>
+            <strong style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              هدف یادگیری
+            </strong>
+            <div style={{ fontSize: '0.94rem' }}>
+              <RichText text={lesson.learningObjective} />
+            </div>
+          </div>
+
+          <div className="card" style={{ padding: '0.75rem' }}>
+            <strong style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              بازه سطح ELO
+            </strong>
+            <div style={{ fontSize: '0.94rem' }}>
+              {levelInfo?.labelFa}{' '}
+              <bdi dir="ltr" className="ltr-token">
+                {lesson.eloRange}
+              </bdi>
+            </div>
+          </div>
+
+          <div className="card" style={{ padding: '0.75rem' }}>
+            <strong style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              زمان تقریبی
+            </strong>
+            <div style={{ fontSize: '0.94rem' }}>{lesson.estimatedMinutes} دقیقه</div>
+          </div>
+
+          <div className="card" style={{ padding: '0.75rem' }}>
+            <strong style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              منبع و مجوز
+            </strong>
+            <div style={{ fontSize: '0.9rem' }}>
+              {lesson.source.origin} —{' '}
+              <bdi dir="ltr" className="ltr-token">
+                {lesson.source.license}
+              </bdi>
+            </div>
+          </div>
+        </div>
+
+        {prerequisites.length > 0 && (
+          <div className="alert" style={{ marginTop: '0.9rem' }}>
+            <strong>پیش‌نیاز پیشنهادی: </strong>
+            {prerequisites.map((prereq, index) => (
+              <span key={prereq.id}>
+                {index > 0 ? '، ' : ''}
+                <Link to={`/lesson/${prereq.id}`}>{prereq.title}</Link>
+              </span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <section className="section-block card" aria-labelledby="lesson-intro-title">
+        <h2 id="lesson-intro-title" className="section-title">
+          آموزش ساده
+        </h2>
+        {lesson.intro.map((paragraph, index) => (
+          <p key={index} style={{ marginBottom: index === lesson.intro.length - 1 ? 0 : '0.85rem' }}>
+            <RichText text={paragraph} />
+          </p>
+        ))}
+      </section>
+
+      {lesson.examples.length > 0 && (
+        <section className="section-block" aria-labelledby="lesson-examples-title">
+          <h2 id="lesson-examples-title" className="section-title">
+            مثال تعاملی گام‌به‌گام
+          </h2>
+          <div style={{ display: 'grid', gap: '1rem' }}>
+            {lesson.examples.map((example) => (
+              <MoveViewer key={example.id} example={example} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {lesson.commonMistakes.length > 0 && (
+        <section className="section-block card" aria-labelledby="lesson-mistakes-title">
+          <h2 id="lesson-mistakes-title" className="section-title">
+            اشتباه‌های رایج
+          </h2>
+          <ul style={{ margin: 0, paddingInlineStart: '1.35rem' }}>
+            {lesson.commonMistakes.map((mistake, index) => (
+              <li key={index} style={{ marginBottom: index === lesson.commonMistakes.length - 1 ? 0 : '0.5rem' }}>
+                <RichText text={mistake} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {lesson.summary.length > 0 && (
+        <section className="section-block card" aria-labelledby="lesson-summary-title">
+          <h2 id="lesson-summary-title" className="section-title">
+            جمع‌بندی کوتاه
+          </h2>
+          <ul style={{ margin: 0, paddingInlineStart: '1.35rem' }}>
+            {lesson.summary.map((point, index) => (
+              <li key={index} style={{ marginBottom: index === lesson.summary.length - 1 ? 0 : '0.45rem' }}>
+                <RichText text={point} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <nav
+        className="card"
+        aria-label="ناوبری درس‌های ستون"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          gap: '0.6rem',
+          alignItems: 'center'
+        }}
+      >
+        <div>
+          {prev ? (
+            <Link to={`/lesson/${prev.id}`} className="btn">
+              → درس قبلی: {prev.title}
+            </Link>
+          ) : (
+            <span className="badge">اولین درس این ستون</span>
+          )}
+        </div>
+
+        <div>
+          {next ? (
+            <Link to={`/lesson/${next.id}`} className="btn btn-primary">
+              درس بعدی: {next.title} ←
+            </Link>
+          ) : (
+            pillar && (
+              <Link to={`/pillar/${pillar.id}`} className="btn btn-primary">
+                بازگشت به فهرست {pillar.titleFa}
+              </Link>
+            )
+          )}
+        </div>
+      </nav>
+    </article>
+  );
+}
