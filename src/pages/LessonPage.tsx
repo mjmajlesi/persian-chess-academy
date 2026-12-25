@@ -8,6 +8,7 @@ import {
 } from '../data/lessons';
 import { getLevelById } from '../data/levels';
 import { getPillarById } from '../data/pillars';
+import { toPersianDigits } from '../lib/format';
 import { NotFoundPage } from './NotFoundPage';
 
 export function LessonPage() {
@@ -44,12 +45,12 @@ export function LessonPage() {
               <span>{pillar.titleFa}</span>
             </span>
           )}
-          <span className="badge">درس {lesson.order}</span>
+          <span className="badge">درس {toPersianDigits(lesson.order)}</span>
           {levelInfo && <span className="badge badge-accent">{levelInfo.labelFa}</span>}
           <bdi dir="ltr" className="ltr-token">
             {lesson.eloRange}
           </bdi>
-          <span className="badge">{lesson.estimatedMinutes} دقیقه مطالعه</span>
+          <span className="badge">{toPersianDigits(lesson.estimatedMinutes)} دقیقه مطالعه</span>
         </div>
 
         <h1 style={{ margin: '0 0 0.7rem' }}>
@@ -82,7 +83,7 @@ export function LessonPage() {
             <strong style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               زمان تقریبی
             </strong>
-            <div style={{ fontSize: '0.94rem' }}>{lesson.estimatedMinutes} دقیقه</div>
+            <div style={{ fontSize: '0.94rem' }}>{toPersianDigits(lesson.estimatedMinutes)} دقیقه</div>
           </div>
 
           <div className="card" style={{ padding: '0.75rem' }}>

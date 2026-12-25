@@ -3,9 +3,24 @@ import { Link } from 'react-router-dom';
 import { ALL_LESSONS, getLessonsByPillar } from '../data/lessons';
 import { LEVELS } from '../data/levels';
 import { PILLARS } from '../data/pillars';
-import type { LevelId, PillarId } from '../types/chess-content';
+import { toPersianDigits } from '../lib/format';
+import type { Lesson, LevelId, PillarId } from '../types/chess-content';
 
 type LevelFilter = LevelId | 'all';
+
+const PILLAR_ORDER = new Map<PillarId, number>(PILLARS.map((pillar, index) => [pillar.id, index]));
+
+function pickDeterministicQuickStart(level: LevelFilter): Lesson | undefined {
+  const candidates =
+    level === 'all' ? [...ALL_LESSONS] : ALL_LESSONS.filter((lesson) => lesson.level === level);
+  candidates.sort((a, b) => {
+    const pillarDiff = (PILLAR_ORDER.get(a.pillarId) ?? 99) - (PILLAR_ORDER.get(b.pillarId) ?? 99);
+    if (pillarDiff !== 0) return pillarDiff;
+    if (a.order !== b.order) return a.order - b.order;
+    return a.id.localeCompare(b.id);
+  });
+  return candidates[0];
+}
 
 function buildPillarPath(pillarId: PillarId, level: LevelFilter): string {
   return level === 'all' ? `/pillar/${pillarId}` : `/pillar/${pillarId}?level=${level}`;
@@ -22,10 +37,7 @@ export function HomePage() {
       ? ALL_LESSONS.length
       : ALL_LESSONS.filter((lesson) => lesson.level === selectedLevel).length;
 
-  const firstLesson =
-    selectedLevel === 'all'
-      ? ALL_LESSONS[0]
-      : ALL_LESSONS.find((lesson) => lesson.level === selectedLevel);
+  const firstLesson = pickDeterministicQuickStart(selectedLevel);
 
   const quickStartHref = firstLesson
     ? `/lesson/${firstLesson.id}`
@@ -99,7 +111,7 @@ export function HomePage() {
           </h2>
           {filteredLessonsCount > 0 ? (
             <p style={{ margin: 0 }}>
-              در حال حاضر <strong>{filteredLessonsCount}</strong> درس{' '}
+              در حال حاضر <strong>{toPersianDigits(filteredLessonsCount)}</strong> درس{' '}
               {activeLevelInfo ? `در سطح ${activeLevelInfo.labelFa} ` : ''}منتشر شده است. کافی است یکی از
               چهار ستون زیر را باز کنی و از اولین درس شروع کنی.
             </p>
@@ -146,10 +158,10 @@ export function HomePage() {
                   <span className="badge">
                     {selectedLevel === 'all'
                       ? totalInPillar > 0
-                        ? `${totalInPillar} درس`
+                        ? `${toPersianDigits(totalInPillar)} درس`
                         : '۰ درس (به‌زودی)'
                       : countInLevel > 0
-                        ? `${countInLevel} درس در این سطح`
+                        ? `${toPersianDigits(countInLevel)} درس در این سطح`
                         : '۰ درس در این سطح'}
                   </span>
                   {activeLevelInfo && (

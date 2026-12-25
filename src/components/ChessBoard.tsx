@@ -34,6 +34,12 @@ const PIECE_NAMES_EN: Record<PieceSymbol, string> = {
   p: 'pawn'
 };
 
+/**
+ * Chess piece silhouettes adapted from the Cburnett chess piece set
+ * by Colin M. L. Burnett (Wikimedia Commons: Category:SVG chess pieces).
+ * License: CC BY-SA 3.0 (multi-licensed under GPLv2+, BSD-3-Clause, CC BY-SA 3.0).
+ * See THIRD_PARTY_NOTICES.md for full attribution.
+ */
 function ChessPieceSvg({ type, color }: { type: PieceSymbol; color: Color }) {
   const fill = color === 'w' ? '#ffffff' : '#1f2622';
   const stroke = color === 'w' ? '#1c2420' : '#f4f6f2';

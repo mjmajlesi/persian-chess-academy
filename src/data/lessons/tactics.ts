@@ -13,7 +13,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     level: 'beginner',
     eloRange: '400–799',
     order: 1,
-    estimatedMinutes: 8,
+    estimatedMinutes: 4,
     prerequisites: [],
     learningObjective:
       'بتوانی حرکت چنگال (`Fork`) به‌ویژه با اسب را تشخیص بدهی و هم‌زمان به دو مهره ارزشمند حریف حمله کنی.',
@@ -78,7 +78,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     level: 'intermediate',
     eloRange: '800–1399',
     order: 2,
-    estimatedMinutes: 10,
+    estimatedMinutes: 5,
     prerequisites: ['tactics-fork'],
     learningObjective:
       'بتوانی با رخ، فیل یا وزیر یک مهره حریف را روی خط مستقیم به شاه میخ‌کوب (`Absolute Pin`) کنی و از بی‌تحرکی آن بهره ببری.',
@@ -143,7 +143,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     level: 'advanced',
     eloRange: '1400+',
     order: 3,
-    estimatedMinutes: 12,
+    estimatedMinutes: 6,
     prerequisites: ['tactics-fork', 'tactics-pin'],
     learningObjective:
       'بتوانی سازوکار حمله کشف‌دار (`Discovered Attack`) و کیش دوگانه (`Double Check`) را بشناسی و از ناتوانی حریف در دفاع از دو کیش هم‌زمان برای برد بهره ببری.',
@@ -185,15 +185,15 @@ export const TACTICS_LESSONS: Lesson[] = [
       {
         id: 'tactics-discovered-quiz-1',
         prompt:
-          'در این موقعیت نوبت سفید است. با حرکت اسب یک کیش دوگانه بساز که خانه `d7` را هم کنترل کند و سیاه را مجبور به `Kf8` کند (تا `Re8+` وزیر را بگیرد).',
-        fen: '3qk3/pp3ppp/8/8/4N3/8/PP3PPP/4R1K1 w - - 0 1',
+          'در این موقعیت نوبت سفید است. با کدام حرکت اسب یک کیش دوگانه می‌سازی که هم وزیر `d5` را تهدید کند و هم فرار به `f8` را با مات پاسخ دهد؟',
+        fen: '4k3/pp3ppp/8/3q4/4N3/8/PP3PPP/4R1K1 w - - 0 1',
         orientation: 'white',
         solutions: ['Nf6+'],
-        hint: 'اسب `e4` دو کیش دوگانه دارد؛ کدام‌یک علاوه بر کیش، خانه فرار `d7` را هم می‌بندد؟',
+        hint: 'با کنار رفتن اسب `e4` خط کیش رخ `e1` باز می‌شود؛ خانه‌ای را پیدا کن که هم کیش بدهد و هم به وزیر `d5` حمله کند.',
         wrongFeedback:
-          'این حرکت یا کیش دوگانه ایجاد نمی‌کند یا به شاه سیاه اجازه فرار از `d7` می‌دهد. دو خانه کیش اسب `e4` را با دقت مقایسه کن.',
+          'این حرکت کیش دوگانه همراه با حمله مستقیم به وزیر `d5` ایجاد نمی‌کند. تمام خانه‌های کیش اسب `e4` را دوباره بررسی کن.',
         explanation:
-          'با `Nf6+` کیش دوگانه ایجاد می‌شود و پیاده `g7` اجازه گرفتن اسب را ندارد. چون اسب `f6` خانه `d7` را هم کنترل می‌کند، سیاه مجبور به `Kf8` است و سپس با `Re8+` وزیر خود را از دست می‌دهد.',
+          'با `Nf6+` کیش دوگانه رخ می‌دهد و سیاه نمی‌تواند اسب را بگیرد؛ اگر `Kf8` برود `Re8#` کیش‌ومات است و اگر `Kd8` برود سفید با `Nxd5` وزیر سیاه را می‌گیرد.',
         source: ACADEMY_SOURCE
       }
     ],

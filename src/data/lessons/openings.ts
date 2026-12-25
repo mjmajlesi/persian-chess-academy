@@ -13,7 +13,7 @@ export const OPENINGS_LESSONS: Lesson[] = [
     level: 'beginner',
     eloRange: '400–799',
     order: 1,
-    estimatedMinutes: 8,
+    estimatedMinutes: 4,
     prerequisites: [],
     learningObjective:
       'با سه اصل طلایی شروع بازی (کنترل مرکز، توسعه سریع مهره‌های سبک و امنیت شاه) آشنا شوی و از حرکت‌های زودهنگام وزیر دوری کنی.',
@@ -95,7 +95,7 @@ export const OPENINGS_LESSONS: Lesson[] = [
     level: 'intermediate',
     eloRange: '800–1399',
     order: 2,
-    estimatedMinutes: 10,
+    estimatedMinutes: 5,
     prerequisites: ['openings-center-and-development'],
     learningObjective:
       'هدف اصلی گشایش ایتالیایی (`Italian Game`) یعنی فشار بر `f7` و ساخت مرکز پیاده‌ای با `c3` و `d4` را درک کنی.',
@@ -159,7 +159,7 @@ export const OPENINGS_LESSONS: Lesson[] = [
     level: 'advanced',
     eloRange: '1400+',
     order: 3,
-    estimatedMinutes: 12,
+    estimatedMinutes: 6,
     prerequisites: ['openings-center-and-development'],
     learningObjective:
       'بدانی چرا تعویض پیاده `c` سیاه با پیاده `d` سفید در سیسیلی باز (`Open Sicilian`) یک عدم تقارن کلیدی و ستون نیمه‌باز `c` ایجاد می‌کند.',

@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { useEffect, useMemo, useState } from 'react';
+import { toPersianDigits } from '../lib/format';
 import type { InteractiveExample } from '../types/chess-content';
 import { ChessBoard, type ChessMoveHighlight } from './ChessBoard';
 import { RichText } from './RichText';
@@ -84,9 +85,11 @@ export function MoveViewer({ example }: MoveViewerProps) {
           marginBottom: '0.75rem'
         }}
       >
-        <h3 style={{ margin: 0 }}>{example.title}</h3>
+        <h3 style={{ margin: 0 }}>
+          <RichText text={example.title} />
+        </h3>
         <span className="badge">
-          حرکت {safeIndex} از {maxIndex}
+          حرکت {toPersianDigits(safeIndex)} از {toPersianDigits(maxIndex)}
         </span>
       </div>
 
@@ -94,7 +97,7 @@ export function MoveViewer({ example }: MoveViewerProps) {
         fen={current.fen}
         orientation={example.orientation}
         lastMove={current.lastMove}
-        ariaLabel={example.title}
+        ariaLabel={example.title.replace(/[`*]/g, '')}
       />
 
       <div className="move-controls" role="group" aria-label="کنترل پیمایش حرکات مثال">

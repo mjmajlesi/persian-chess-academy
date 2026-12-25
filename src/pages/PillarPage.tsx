@@ -1,7 +1,9 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { RichText } from '../components/RichText';
 import { getLessonsByPillar, getPrerequisiteLessons } from '../data/lessons';
 import { getLevelById, LEVELS } from '../data/levels';
 import { getPillarById } from '../data/pillars';
+import { toPersianDigits } from '../lib/format';
 import type { LevelId, PillarId } from '../types/chess-content';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -37,7 +39,7 @@ export function PillarPage() {
     } else {
       nextParams.set('level', nextLevel);
     }
-    setSearchParams(nextParams, { replace: true });
+    setSearchParams(nextParams);
   }
 
   return (
@@ -102,7 +104,7 @@ export function PillarPage() {
             مسیر یادگیری {pillar.titleFa}
           </h2>
           <span className="badge">
-            {lessons.length > 0 ? `${lessons.length} درس` : '۰ درس'}
+            {lessons.length > 0 ? `${toPersianDigits(lessons.length)} درس` : '۰ درس'}
           </span>
         </div>
 
@@ -153,19 +155,21 @@ export function PillarPage() {
                       flexWrap: 'wrap'
                     }}
                   >
-                    <span className="badge">درس {lesson.order}</span>
+                    <span className="badge">درس {toPersianDigits(lesson.order)}</span>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
                       {levelInfo && <span className="badge badge-accent">{levelInfo.labelFa}</span>}
                       <bdi dir="ltr" className="ltr-token">
                         {lesson.eloRange}
                       </bdi>
-                      <span className="badge">{lesson.estimatedMinutes} دقیقه</span>
+                      <span className="badge">{toPersianDigits(lesson.estimatedMinutes)} دقیقه</span>
                     </div>
                   </div>
 
-                  <h3 style={{ margin: 0 }}>{lesson.title}</h3>
+                  <h3 style={{ margin: 0 }}>
+                    <RichText text={lesson.title} />
+                  </h3>
                   <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-                    {lesson.learningObjective}
+                    <RichText text={lesson.learningObjective} />
                   </p>
 
                   {prerequisites.length > 0 && (
