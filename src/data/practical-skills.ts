@@ -48,8 +48,8 @@ export const PRACTICAL_SKILLS: readonly PracticalSkill[] = [
     id: 'review', title: 'تحلیل بازی خود',
     levels: {
       beginner: { task: 'پیدا کردن یک تهدید ندیده', successCue: 'یک تصمیم مهم را بدون موتور پیدا می‌کنی.', destination: { lessonId: 'openings-early-queen-traps', activityId: 'openings-traps-act-review' } },
-      intermediate: { task: 'ثبت لحظهٔ بحرانی و گزینهٔ جایگزین', successCue: 'دلیل تصمیم و گزینهٔ امن‌تر را ثبت می‌کنی.' },
-      advanced: { task: 'تبدیل بررسی به اقدام اصلاحی', successCue: 'نوع اشتباه و یک اقدام برای بازی بعد را مشخص می‌کنی.' }
+      intermediate: { task: 'ثبت لحظهٔ بحرانی و گزینهٔ جایگزین', successCue: 'دلیل تصمیم و گزینهٔ امن‌تر را ثبت می‌کنی.', destination: { lessonId: 'strategy-knight-vs-bishop-trades', activityId: 'strategy-kvt-act-review' } },
+      advanced: { task: 'تبدیل بررسی به اقدام اصلاحی', successCue: 'نوع اشتباه و یک اقدام برای بازی بعد را مشخص می‌کنی.', destination: { lessonId: 'strategy-space-prophylaxis-attack', activityId: 'strategy-space-act-review' } }
     }
   },
   {

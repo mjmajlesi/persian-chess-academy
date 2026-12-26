@@ -1,7 +1,7 @@
 import type { Lesson, PillarId } from '../types/chess-content';
 
 export const PILLAR_RELEASE_ORDER = ['openings', 'tactics', 'strategy', 'endgames'] as const;
-export const UPGRADED_PILLARS: readonly PillarId[] = ['openings', 'tactics'];
+export const UPGRADED_PILLARS: readonly PillarId[] = ['openings', 'tactics', 'strategy'];
 
 export interface CurriculumTopic {
   id: string;
@@ -100,6 +100,42 @@ export const REQUIRED_TOPICS: Readonly<Record<string, readonly CurriculumTopic[]
     { id: 'candidate-moves', title: 'مقایسه حرکت‌های نامزد' },
     { id: 'perpetual-check', title: 'کیش دائمی' },
     { id: 'stalemate-trick', title: 'ترفند پات' }
+  ],
+  'strategy-king-safety': [
+    { id: 'castling-safety-and-rook', title: 'امنیت شاه و فعال‌سازی رخ با قلعه' },
+    { id: 'king-shield-and-exception', title: 'سپر پیاده‌ای و استثنای قاعده قلعه' }
+  ],
+  'strategy-center-and-pawn-chains': [
+    { id: 'pawn-chain-base', title: 'حمله به پایه زنجیره پیاده‌ای' },
+    { id: 'pawn-break-timing', title: 'زمان‌بندی شکست پیاده‌ای با توجه به فعالیت' }
+  ],
+  'strategy-good-bad-bishop': [
+    { id: 'good-vs-bad-bishop', title: 'فیل خوب و بد و خانه‌های هم‌رنگ' },
+    { id: 'color-complex-trade', title: 'تعویض و فعال‌سازی فیل در آخر بازی' }
+  ],
+  'strategy-open-file': [
+    { id: 'open-vs-semi-open-file', title: 'تشخیص ستون باز و نیمه‌باز' },
+    { id: 'rook-coordination-7th-rank', title: 'هماهنگی رخ‌ها و نفوذ به ردیف هفتم' }
+  ],
+  'strategy-knight-vs-bishop-trades': [
+    { id: 'knight-vs-bishop-structure', title: 'اسب در برابر فیل در ساختار بسته و باز' },
+    { id: 'trades-and-endgame-transition', title: 'تعویض مهره‌ها و گذار به آخر بازی' }
+  ],
+  'strategy-iqp-and-hanging-pawns': [
+    { id: 'iqp-blockade-and-activity', title: 'پیاده منفرد: محاصره و فعالیت مهره‌ها' },
+    { id: 'hanging-pawns-timing', title: 'زمان‌بندی پیشروی پیاده‌های آویزان' }
+  ],
+  'strategy-outpost': [
+    { id: 'outpost-identification', title: 'تشخیص پایگاه دائمی' },
+    { id: 'outpost-challenge-and-trade', title: 'مقابله با چالش و تعویض روی پایگاه' }
+  ],
+  'strategy-minority-attack-counterplay': [
+    { id: 'minority-attack-plan', title: 'طرح حمله اقلیت و شکست b4–b5' },
+    { id: 'defender-counterplay', title: 'دفاع فعال و ضدبازی در برابر حمله اقلیت' }
+  ],
+  'strategy-space-prophylaxis-attack': [
+    { id: 'space-and-prophylaxis', title: 'فضای بیشتر و پیشگیری' },
+    { id: 'exchange-sacrifice-and-attack', title: 'قربانی کیفیت با جبران عینی و حمله به شاه' }
   ]
 };
 
