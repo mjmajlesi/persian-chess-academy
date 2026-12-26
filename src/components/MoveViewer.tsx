@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toPersianDigits } from '../lib/format';
 import type { InteractiveExample } from '../types/chess-content';
 import { ChessBoard, type ChessMoveHighlight } from './ChessBoard';
@@ -11,7 +11,6 @@ interface MoveViewerProps {
 
 interface ComputedStep {
   fen: string;
-  san: string | null;
   note?: string;
   lastMove: ChessMoveHighlight | null;
   moveLabel: string | null;
@@ -20,42 +19,38 @@ interface ComputedStep {
 export function MoveViewer({ example }: MoveViewerProps) {
   const [stepIndex, setStepIndex] = useState(0);
 
-  useEffect(() => {
-    setStepIndex(0);
-  }, [example.id]);
-
   const computed = useMemo(() => {
+    if (example.moves.length === 0) {
+      return { steps: [], error: 'مثالی برای نمایش وجود ندارد.' };
+    }
+
     try {
       const chess = new Chess(example.fen);
-      const startMoveNumber = Number(example.fen.split(' ')[5] ?? '1') || 1;
+      let moveNumber = Number(chess.fen().split(' ')[5]);
       const steps: ComputedStep[] = [
         {
           fen: chess.fen(),
-          san: null,
-          note: undefined,
           lastMove: null,
           moveLabel: null
         }
       ];
 
       for (const [idx, move] of example.moves.entries()) {
-        const turnBefore = chess.turn();
-        const moveNumber = startMoveNumber + Math.floor((idx + (example.fen.split(' ')[1] === 'b' ? 1 : 0)) / 2);
         const result = chess.move(move.san);
-        const prefix = turnBefore === 'w' ? `${moveNumber}.` : idx === 0 ? `${moveNumber}...` : '';
+        const prefix = result.color === 'w' ? `${moveNumber}.` : idx === 0 ? `${moveNumber}...` : '';
         steps.push({
           fen: chess.fen(),
-          san: result.san,
           note: move.note,
           lastMove: { from: result.from, to: result.to },
           moveLabel: prefix ? `${prefix} ${result.san}` : result.san
         });
+        if (result.color === 'b') moveNumber += 1;
       }
 
-      return { steps, error: null as string | null };
+      return { steps, error: null };
     } catch {
       return {
-        steps: [] as ComputedStep[],
+        steps: [],
         error: 'موقعیت یا یکی از حرکات این مثال معتبر نیست و قابل نمایش نیست.'
       };
     }
@@ -100,6 +95,10 @@ export function MoveViewer({ example }: MoveViewerProps) {
         ariaLabel={example.title.replace(/[`*]/g, '')}
       />
 
+      <p className="board-orientation">
+        {example.orientation === 'white' ? 'مهره‌های سفید در پایین صفحه‌اند.' : 'مهره‌های سیاه در پایین صفحه‌اند.'}
+      </p>
+
       <div className="move-controls" role="group" aria-label="کنترل پیمایش حرکات مثال">
         <button
           type="button"
@@ -139,24 +138,24 @@ export function MoveViewer({ example }: MoveViewerProps) {
         </button>
       </div>
 
-      <div className="move-list" dir="ltr" role="list" aria-label="فهرست حرکات مثال">
+      <ul className="move-list" dir="ltr" role="list" aria-label="فهرست حرکات مثال">
         {computed.steps.slice(1).map((step, idx) => {
           const targetIndex = idx + 1;
           const isActive = safeIndex === targetIndex;
           return (
-            <button
-              key={`${example.id}-${targetIndex}`}
-              type="button"
-              role="listitem"
-              className={`move-chip${isActive ? ' active' : ''}`}
-              aria-current={isActive ? 'step' : undefined}
-              onClick={() => setStepIndex(targetIndex)}
-            >
-              {step.moveLabel}
-            </button>
+            <li key={`${example.id}-${targetIndex}`}>
+              <button
+                type="button"
+                className={`move-chip${isActive ? ' active' : ''}`}
+                aria-current={isActive ? 'step' : undefined}
+                onClick={() => setStepIndex(targetIndex)}
+              >
+                {step.moveLabel}
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       <div className="alert" aria-live="polite">
         {safeIndex === 0 ? (

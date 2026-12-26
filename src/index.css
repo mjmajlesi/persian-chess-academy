@@ -429,6 +429,17 @@ select {
   pointer-events: none;
 }
 
+.board-legal-destination {
+  position: absolute;
+  z-index: 1;
+  width: 24%;
+  aspect-ratio: 1;
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+  pointer-events: none;
+}
+
 .board-coord {
   position: absolute;
   z-index: 1;
@@ -440,11 +451,11 @@ select {
 }
 
 .board-square.is-light .board-coord {
-  color: #5b724f;
+  color: #3e5435;
 }
 
 .board-square.is-dark .board-coord {
-  color: #f4ebd8;
+  color: #172519;
 }
 
 .board-coord-rank {
@@ -455,6 +466,13 @@ select {
 .board-coord-file {
   bottom: 2px;
   right: 3px;
+}
+
+.board-orientation {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-align: center;
 }
 
 /* Lesson layout */
@@ -487,8 +505,9 @@ select {
   flex-wrap: wrap;
   gap: 0.35rem;
   font-family: var(--font-ltr);
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 0;
   padding: 0.6rem;
+  list-style: none;
   background: var(--surface-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);

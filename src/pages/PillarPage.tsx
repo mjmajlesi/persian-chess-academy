@@ -31,6 +31,11 @@ export function PillarPage() {
     pillar.id,
     selectedLevel === 'all' ? undefined : selectedLevel
   );
+  const nearestLevel = lessons.length === 0 && activeLevelInfo
+    ? [...LEVELS]
+        .sort((a, b) => Math.abs(a.order - activeLevelInfo.order) - Math.abs(b.order - activeLevelInfo.order))
+        .find((level) => getLessonsByPillar(pillar.id, level.id).length > 0)
+    : undefined;
 
   function handleLevelChange(nextLevel: LevelFilter) {
     const nextParams = new URLSearchParams(searchParams);
@@ -111,7 +116,7 @@ export function PillarPage() {
         {lessons.length === 0 ? (
           <div className="card">
             <h3 style={{ marginTop: 0 }}>به‌زودی</h3>
-            <p style={{ marginBottom: selectedLevel !== 'all' ? '0.9rem' : 0 }}>
+            <p style={{ marginBottom: nearestLevel ? '0.9rem' : 0 }}>
               {activeLevelInfo ? (
                 <>
                   در حال حاضر برای سطح <strong>{activeLevelInfo.labelFa}</strong>{' '}
@@ -124,13 +129,14 @@ export function PillarPage() {
                 <>درس‌های ستون {pillar.titleFa} به‌زودی تألیف، اعتبارسنجی و در همین صفحه منتشر می‌شوند.</>
               )}
             </p>
-            {selectedLevel !== 'all' && (
+            {nearestLevel && (
               <button
                 type="button"
                 className="btn"
-                onClick={() => handleLevelChange('all')}
+                onClick={() => handleLevelChange(nearestLevel.id)}
               >
-                نمایش همه سطوح
+                <span>مشاهده درس‌های سطح {nearestLevel.labelFa}</span>
+                <bdi dir="ltr" className="ltr-token">{nearestLevel.eloRange}</bdi>
               </button>
             )}
           </div>
@@ -178,7 +184,7 @@ export function PillarPage() {
                       {prerequisites.map((prereq, index) => (
                         <span key={prereq.id}>
                           {index > 0 ? '، ' : ''}
-                          <Link to={`/lesson/${prereq.id}`}>{prereq.title}</Link>
+                          <Link to={`/lesson/${prereq.id}`}><RichText text={prereq.title} /></Link>
                         </span>
                       ))}
                     </div>

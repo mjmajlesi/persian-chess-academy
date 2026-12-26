@@ -1,5 +1,5 @@
-import { Chess, type Color, type PieceSymbol } from 'chess.js';
-import { useEffect, useMemo, useState } from 'react';
+import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import type { BoardOrientation } from '../types/chess-content';
 
 export interface ChessMoveHighlight {
@@ -25,13 +25,20 @@ interface ChessBoardProps {
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'] as const;
 
-const PIECE_NAMES_EN: Record<PieceSymbol, string> = {
-  k: 'king',
-  q: 'queen',
-  r: 'rook',
-  b: 'bishop',
-  n: 'knight',
-  p: 'pawn'
+const PIECE_NAMES: Record<PieceSymbol, string> = {
+  k: 'شاه',
+  q: 'وزیر',
+  r: 'رخ',
+  b: 'فیل',
+  n: 'اسب',
+  p: 'پیاده'
+};
+
+const ARROW_OFFSETS: Record<string, readonly [row: number, col: number] | undefined> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1]
 };
 
 /**
@@ -119,7 +126,8 @@ export function ChessBoard({
   onMove,
   ariaLabel = 'صفحه‌شطرنج'
 }: ChessBoardProps) {
-  const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
+  const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
+  const [focusedSquare, setFocusedSquare] = useState<Square | null>(null);
 
   useEffect(() => {
     setSelectedSquare(null);
@@ -146,21 +154,25 @@ export function ChessBoard({
   const board = chess.board();
   const files = orientation === 'white' ? FILES : [...FILES].reverse();
   const ranks = orientation === 'white' ? RANKS : [...RANKS].reverse();
+  const firstSquare = `${files[0]}${ranks[0]}`;
+  const legalDestinations = new Set(
+    selectedSquare ? chess.moves({ square: selectedSquare, verbose: true }).map((move) => move.to) : []
+  );
 
-  function getPieceAt(square: string) {
+  function getPieceAt(square: Square) {
     const fileIdx = FILES.indexOf(square[0] as (typeof FILES)[number]);
     const rankIdx = RANKS.indexOf(square[1] as (typeof RANKS)[number]);
     if (fileIdx < 0 || rankIdx < 0) return null;
     return board[rankIdx][fileIdx];
   }
 
-  function handleSquareClick(square: string) {
+  function handleSquareClick(square: Square) {
     if (!interactive) return;
 
     const clickedPiece = getPieceAt(square);
 
     if (!selectedSquare) {
-      if (clickedPiece) {
+      if (clickedPiece?.color === chess.turn()) {
         setSelectedSquare(square);
       }
       return;
@@ -171,8 +183,7 @@ export function ChessBoard({
       return;
     }
 
-    const selectedPiece = getPieceAt(selectedSquare);
-    if (selectedPiece && clickedPiece && clickedPiece.color === selectedPiece.color) {
+    if (clickedPiece?.color === chess.turn()) {
       setSelectedSquare(square);
       return;
     }
@@ -180,6 +191,26 @@ export function ChessBoard({
     const from = selectedSquare;
     setSelectedSquare(null);
     onMove?.(from, square);
+  }
+
+  function handleSquareKeyDown(event: KeyboardEvent<HTMLButtonElement>, row: number, col: number) {
+    if (event.key === 'Escape' && selectedSquare) {
+      event.preventDefault();
+      setSelectedSquare(null);
+      return;
+    }
+
+    const offset = ARROW_OFFSETS[event.key];
+    if (!offset) return;
+
+    event.preventDefault();
+    const rank = ranks[row + offset[0]];
+    const file = files[col + offset[1]];
+    if (rank && file) {
+      event.currentTarget.parentElement
+        ?.querySelector<HTMLButtonElement>(`[data-square="${file}${rank}"]`)
+        ?.focus();
+    }
   }
 
   return (
@@ -192,7 +223,7 @@ export function ChessBoard({
       >
         {ranks.map((rank, rowIdx) =>
           files.map((file, colIdx) => {
-            const square = `${file}${rank}`;
+            const square: Square = `${file}${rank}`;
             const fileNum = FILES.indexOf(file);
             const rankNum = Number(rank);
             const isLight = (fileNum + rankNum) % 2 === 0;
@@ -211,8 +242,8 @@ export function ChessBoard({
             const showRankLabel = colIdx === 0;
 
             const pieceDesc = piece
-              ? `${piece.color === 'w' ? 'white' : 'black'} ${PIECE_NAMES_EN[piece.type]}`
-              : 'empty';
+              ? `${PIECE_NAMES[piece.type]} ${piece.color === 'w' ? 'سفید' : 'سیاه'}`
+              : 'خالی';
 
             return (
               <button
@@ -220,9 +251,12 @@ export function ChessBoard({
                 type="button"
                 className={`board-square ${isLight ? 'is-light' : 'is-dark'}${isLastMove ? ' is-last-move' : ''}${isSelected ? ' is-selected' : ''}${feedbackClass}${interactive ? ' is-interactive' : ''}`}
                 disabled={!interactive}
-                aria-label={`${square}, ${pieceDesc}`}
+                aria-label={`خانه \u2066${square}\u2069، ${pieceDesc}`}
                 aria-pressed={interactive ? isSelected : undefined}
                 data-square={square}
+                tabIndex={interactive ? (square === (focusedSquare ?? firstSquare) ? 0 : -1) : undefined}
+                onFocus={() => setFocusedSquare(square)}
+                onKeyDown={(event) => handleSquareKeyDown(event, rowIdx, colIdx)}
                 onClick={() => handleSquareClick(square)}
               >
                 {showRankLabel && (
@@ -236,6 +270,7 @@ export function ChessBoard({
                   </span>
                 )}
                 {piece && <ChessPieceSvg type={piece.type} color={piece.color} />}
+                {legalDestinations.has(square) && <span className="board-legal-destination" aria-hidden="true" />}
               </button>
             );
           })

@@ -99,17 +99,17 @@ export function LessonPage() {
           </div>
         </div>
 
-        {prerequisites.length > 0 && (
-          <div className="alert" style={{ marginTop: '0.9rem' }}>
-            <strong>پیش‌نیاز پیشنهادی: </strong>
-            {prerequisites.map((prereq, index) => (
+        <div className="alert" style={{ marginTop: '0.9rem' }}>
+          <strong>پیش‌نیاز پیشنهادی: </strong>
+          {prerequisites.length === 0
+            ? 'این درس پیش‌نیاز ندارد.'
+            : prerequisites.map((prereq, index) => (
               <span key={prereq.id}>
                 {index > 0 ? '، ' : ''}
-                <Link to={`/lesson/${prereq.id}`}>{prereq.title}</Link>
+                <Link to={`/lesson/${prereq.id}`}><RichText text={prereq.title} /></Link>
               </span>
             ))}
-          </div>
-        )}
+        </div>
       </header>
 
       <section className="section-block card" aria-labelledby="lesson-intro-title">
@@ -130,7 +130,7 @@ export function LessonPage() {
           </h2>
           <div style={{ display: 'grid', gap: '1rem' }}>
             {lesson.examples.map((example) => (
-              <MoveViewer key={example.id} example={example} />
+              <MoveViewer key={`${lesson.id}:${example.id}`} example={example} />
             ))}
           </div>
         </section>
@@ -180,7 +180,7 @@ export function LessonPage() {
         <div>
           {prev ? (
             <Link to={`/lesson/${prev.id}`} className="btn">
-              → درس قبلی: {prev.title}
+              <span>→ درس قبلی: <RichText text={prev.title} /></span>
             </Link>
           ) : (
             <span className="badge">اولین درس این ستون</span>
@@ -190,7 +190,7 @@ export function LessonPage() {
         <div>
           {next ? (
             <Link to={`/lesson/${next.id}`} className="btn btn-primary">
-              درس بعدی: {next.title} ←
+              <span>درس بعدی: <RichText text={next.title} /> ←</span>
             </Link>
           ) : (
             pillar && (

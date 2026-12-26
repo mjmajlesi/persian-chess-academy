@@ -1,7 +1,22 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useLayoutEffect, useRef } from 'react';
+import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { PILLARS } from '../data/pillars';
 
 export function Layout() {
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const previousPath = useRef(pathname);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const changedPage = previousPath.current !== pathname;
+    previousPath.current = pathname;
+    if (changedPage && navigationType !== 'POP') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [pathname, navigationType]);
+
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -31,7 +46,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main className="site-main">
+      <main className="site-main" ref={mainRef} tabIndex={-1}>
         <div className="container">
           <Outlet />
         </div>
