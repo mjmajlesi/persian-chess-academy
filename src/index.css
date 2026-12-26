@@ -224,7 +224,7 @@ select {
 .badge-accent {
   background: var(--accent-soft);
   border-color: #e7c99f;
-  color: var(--accent);
+  color: var(--warning);
 }
 
 .progress-track {
