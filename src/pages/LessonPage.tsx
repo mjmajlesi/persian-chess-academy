@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ExercisePanel } from '../components/ExercisePanel';
 import { MoveViewer } from '../components/MoveViewer';
 import { RichText } from '../components/RichText';
 import {
@@ -9,6 +11,8 @@ import {
 import { getLevelById } from '../data/levels';
 import { getPillarById } from '../data/pillars';
 import { toPersianDigits } from '../lib/format';
+import { progressStore } from '../lib/progress';
+import type { Lesson } from '../types/chess-content';
 import { NotFoundPage } from './NotFoundPage';
 
 export function LessonPage() {
@@ -18,6 +22,16 @@ export function LessonPage() {
   if (!lesson) {
     return <NotFoundPage />;
   }
+  return <LessonContent key={lesson.id} lesson={lesson} />;
+}
+
+function LessonContent({ lesson }: { lesson: Lesson }) {
+  const [progress, setProgress] = useState(progressStore.load);
+  const completed = progress.completedLessons.includes(lesson.id);
+
+  useEffect(() => {
+    setProgress(progressStore.markLessonVisited(lesson.id));
+  }, [lesson.id]);
 
   const pillar = getPillarById(lesson.pillarId);
   const levelInfo = getLevelById(lesson.level);
@@ -128,9 +142,27 @@ export function LessonPage() {
           <h2 id="lesson-examples-title" className="section-title">
             مثال تعاملی گام‌به‌گام
           </h2>
-          <div style={{ display: 'grid', gap: '1rem' }}>
+          <div className="section-stack">
             {lesson.examples.map((example) => (
               <MoveViewer key={`${lesson.id}:${example.id}`} example={example} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {lesson.exercises.length > 0 && (
+        <section className="section-block" aria-labelledby="lesson-exercises-title">
+          <h2 id="lesson-exercises-title" className="section-title">
+            تمرین تعاملی
+          </h2>
+          <div className="section-stack">
+            {lesson.exercises.map((exercise) => (
+              <ExercisePanel
+                key={exercise.id}
+                exercise={exercise}
+                solved={progress.solvedExercises.includes(exercise.id)}
+                onSolved={(exerciseId) => setProgress(progressStore.markExerciseSolved(lesson, exerciseId))}
+              />
             ))}
           </div>
         </section>
@@ -188,6 +220,16 @@ export function LessonPage() {
         </div>
 
         <div>
+          <div className="lesson-completion" role="status">
+            {completed ? (
+              <span className="badge badge-success">درس تکمیل شده است</span>
+            ) : (
+              <button type="button" className="btn"
+                onClick={() => setProgress(progressStore.markLessonCompleted(lesson.id))}>
+                تکمیل درس
+              </button>
+            )}
+          </div>
           {next ? (
             <Link to={`/lesson/${next.id}`} className="btn btn-primary">
               <span>درس بعدی: <RichText text={next.title} /> ←</span>

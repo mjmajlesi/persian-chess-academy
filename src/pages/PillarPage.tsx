@@ -4,6 +4,7 @@ import { getLessonsByPillar, getPrerequisiteLessons } from '../data/lessons';
 import { getLevelById, LEVELS } from '../data/levels';
 import { getPillarById } from '../data/pillars';
 import { toPersianDigits } from '../lib/format';
+import { getCompletionPercent, progressStore } from '../lib/progress';
 import type { LevelId, PillarId } from '../types/chess-content';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -27,14 +28,13 @@ export function PillarPage() {
 
   const selectedLevel = parseLevelFilter(searchParams.get('level'));
   const activeLevelInfo = selectedLevel === 'all' ? null : getLevelById(selectedLevel) ?? null;
-  const lessons = getLessonsByPillar(
-    pillar.id,
-    selectedLevel === 'all' ? undefined : selectedLevel
-  );
+  const { completedLessons } = progressStore.load();
+  const pillarLessons = getLessonsByPillar(pillar.id);
+  const lessons = selectedLevel === 'all' ? pillarLessons : pillarLessons.filter((lesson) => lesson.level === selectedLevel);
   const nearestLevel = lessons.length === 0 && activeLevelInfo
     ? [...LEVELS]
         .sort((a, b) => Math.abs(a.order - activeLevelInfo.order) - Math.abs(b.order - activeLevelInfo.order))
-        .find((level) => getLessonsByPillar(pillar.id, level.id).length > 0)
+        .find((level) => pillarLessons.some((lesson) => lesson.level === level.id))
     : undefined;
 
   function handleLevelChange(nextLevel: LevelFilter) {
@@ -67,6 +67,7 @@ export function PillarPage() {
         </div>
 
         <p style={{ marginBottom: '1rem' }}>{pillar.description}</p>
+        <p>پیشرفت در این ستون: <strong>{toPersianDigits(getCompletionPercent(pillarLessons, completedLessons))}٪</strong></p>
 
         <div className="filter-bar" role="group" aria-label="فیلتر سطح ریتینگ" style={{ marginBottom: 0 }}>
           <button
@@ -163,6 +164,7 @@ export function PillarPage() {
                   >
                     <span className="badge">درس {toPersianDigits(lesson.order)}</span>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                      {completedLessons.includes(lesson.id) && <span className="badge badge-success">تکمیل‌شده</span>}
                       {levelInfo && <span className="badge badge-accent">{levelInfo.labelFa}</span>}
                       <bdi dir="ltr" className="ltr-token">
                         {lesson.eloRange}

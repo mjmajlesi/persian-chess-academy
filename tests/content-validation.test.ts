@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_LESSONS } from '../src/data/lessons';
 import { LEVELS } from '../src/data/levels';
 import { PILLARS } from '../src/data/pillars';
+import { GLOSSARY } from '../src/data/glossary';
 import type { ContentSource, Lesson } from '../src/types/chess-content';
 
 const VALID_PILLAR_IDS = new Set(PILLARS.map((pillar) => pillar.id));
@@ -50,6 +51,13 @@ function validateLessons(lessons: Lesson[]) {
 
     // Structured source (origin + license)
     assertValidSource(lesson.source, label);
+    expect(lesson.intro.length, `${label}: missing introductory content`).toBeGreaterThan(0);
+    if (!isNonEmptyString(lesson.structuralException)) {
+      expect(lesson.examples.length, `${label}: missing interactive board/example`).toBeGreaterThan(0);
+      expect(lesson.exercises.length, `${label}: missing interactive exercise`).toBeGreaterThan(0);
+      expect(lesson.commonMistakes.some(isNonEmptyString), `${label}: missing common mistakes`).toBe(true);
+      expect(lesson.summary.some(isNonEmptyString), `${label}: missing summary`).toBe(true);
+    }
 
     // Duplicate lesson id
     expect(seenLessonIds.has(lesson.id), `${label}: duplicate lesson id`).toBe(false);
@@ -78,7 +86,7 @@ function validateLessons(lessons: Lesson[]) {
 
       for (const [moveIdx, move] of example.moves.entries()) {
         expect(
-          () => chess.move(move.san),
+          () => chess.move(move.san, { strict: true }),
           `${exampleLabel}: illegal SAN "${move.san}" at move index ${moveIdx}`
         ).not.toThrow();
       }
@@ -100,7 +108,7 @@ function validateLessons(lessons: Lesson[]) {
       for (const solutionSan of exercise.solutions) {
         const testChess = new Chess(exercise.fen);
         expect(
-          () => testChess.move(solutionSan),
+          () => testChess.move(solutionSan, { strict: true }),
           `${exLabel}: illegal solution SAN "${solutionSan}"`
         ).not.toThrow();
       }
@@ -156,12 +164,41 @@ function makeValidLesson(overrides: Partial<Lesson> = {}): Lesson {
 }
 
 describe('Lesson content validation (authored lessons)', () => {
-  it('validates all authored lessons (passes with 0 lessons; 4x3 completeness is checked in T026)', () => {
+  it('validates all authored lessons', () => {
     validateLessons(ALL_LESSONS);
+  });
+
+  it('covers all twelve pillar/level combinations', () => {
+    expect(PILLARS).toHaveLength(4);
+    expect(LEVELS).toHaveLength(3);
+    for (const pillar of PILLARS) {
+      for (const level of LEVELS) {
+        expect(
+          ALL_LESSONS.some((lesson) => lesson.pillarId === pillar.id && lesson.level === level.id),
+          `Missing lesson for ${pillar.id}/${level.id}`
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('links glossary entries to existing lessons', () => {
+    const ids = new Set(ALL_LESSONS.map((lesson) => lesson.id));
+    for (const term of GLOSSARY) {
+      if (term.relatedLessonId) {
+        expect(ids.has(term.relatedLessonId), `Glossary(${term.id}): missing related lesson`).toBe(true);
+      }
+    }
   });
 
   it('accepts a valid synthetic lesson', () => {
     expect(() => validateLessons([makeValidLesson()])).not.toThrow();
+  });
+
+  it('requires active-learning sections unless there is a documented exception', () => {
+    const lesson = makeValidLesson({ exercises: [], structuralException: '   ' });
+    expect(() => validateLessons([lesson])).toThrow(/missing interactive exercise/i);
+    lesson.structuralException = 'Structural exception for this synthetic example';
+    expect(() => validateLessons([lesson])).not.toThrow();
   });
 
   it('rejects an invalid FEN', () => {

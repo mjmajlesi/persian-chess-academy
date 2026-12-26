@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ALL_LESSONS, getLessonsByPillar } from '../data/lessons';
+import { ALL_LESSONS, getLessonById, getLessonsByPillar } from '../data/lessons';
 import { LEVELS } from '../data/levels';
 import { PILLARS } from '../data/pillars';
 import { toPersianDigits } from '../lib/format';
+import { getCompletionPercent, progressStore } from '../lib/progress';
 import type { Lesson, LevelId, PillarId } from '../types/chess-content';
 
 type LevelFilter = LevelId | 'all';
@@ -28,6 +29,17 @@ function buildPillarPath(pillarId: PillarId, level: LevelFilter): string {
 
 export function HomePage() {
   const [selectedLevel, setSelectedLevel] = useState<LevelFilter>('all');
+  const [progress, setProgress] = useState(progressStore.load);
+  const [progressReset, setProgressReset] = useState(false);
+  const lastLesson = progress.lastLessonId ? getLessonById(progress.lastLessonId) : undefined;
+  const hasProgress = Boolean(progress.lastLessonId || progress.completedLessons.length || progress.solvedExercises.length);
+
+  function resetProgress() {
+    if (window.confirm('کل پیشرفت یادگیری روی این دستگاه پاک شود؟')) {
+      setProgress(progressStore.reset());
+      setProgressReset(true);
+    }
+  }
 
   const activeLevelInfo =
     selectedLevel === 'all' ? null : LEVELS.find((level) => level.id === selectedLevel) ?? null;
@@ -95,7 +107,8 @@ export function HomePage() {
         </p>
 
         <div className="filter-bar" style={{ marginBottom: 0 }}>
-          <Link to={quickStartHref} className="btn btn-primary">
+          {lastLesson && <Link to={`/lesson/${lastLesson.id}`} className="btn btn-primary">ادامه یادگیری</Link>}
+          <Link to={quickStartHref} className={lastLesson ? 'btn' : 'btn btn-primary'}>
             {firstLesson ? 'شروع سریع یادگیری' : 'مشاهده ستون گشایش‌ها'}
           </Link>
           <Link to="/glossary" className="btn">
@@ -132,11 +145,10 @@ export function HomePage() {
         </h2>
         <div className="grid-cards">
           {PILLARS.map((pillar) => {
-            const countInLevel = getLessonsByPillar(
-              pillar.id,
-              selectedLevel === 'all' ? undefined : selectedLevel
-            ).length;
-            const totalInPillar = getLessonsByPillar(pillar.id).length;
+            const pillarLessons = getLessonsByPillar(pillar.id);
+            const countInLevel = pillarLessons.filter((lesson) => lesson.level === selectedLevel).length;
+            const totalInPillar = pillarLessons.length;
+            const completion = getCompletionPercent(pillarLessons, progress.completedLessons);
 
             return (
               <article key={pillar.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
@@ -150,6 +162,14 @@ export function HomePage() {
                   <bdi dir="ltr" className="ltr-token">
                     {pillar.titleEn}
                   </bdi>
+                </div>
+
+                <div>
+                  <span className="badge">پیشرفت: {toPersianDigits(completion)}٪</span>
+                  <div className="progress-track" role="progressbar"
+                    aria-label={`پیشرفت ${pillar.titleFa}`} aria-valuenow={completion}>
+                    <div className="progress-fill" style={{ width: `${completion}%` }} />
+                  </div>
                 </div>
 
                 <p style={{ margin: 0, color: 'var(--text-muted)' }}>{pillar.description}</p>
@@ -181,6 +201,14 @@ export function HomePage() {
               </article>
             );
           })}
+        </div>
+        <div className="filter-bar" style={{ marginTop: '1rem', marginBottom: 0 }}>
+          <button type="button" className="btn btn-danger" disabled={!hasProgress} onClick={resetProgress}>
+            بازنشانی پیشرفت
+          </button>
+        </div>
+        <div role="status">
+          {progressReset && <p className="alert" style={{ marginBottom: 0 }}>پیشرفت یادگیری بازنشانی شد.</p>}
         </div>
       </section>
     </div>

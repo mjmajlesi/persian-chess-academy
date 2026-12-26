@@ -18,7 +18,7 @@ interface ChessBoardProps {
   interactive?: boolean;
   lastMove?: ChessMoveHighlight | null;
   feedback?: SquareFeedback | null;
-  onMove?: (from: string, to: string) => void;
+  onMove?: (from: Square, to: Square) => void;
   ariaLabel?: string;
 }
 
