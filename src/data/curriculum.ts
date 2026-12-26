@@ -1,7 +1,7 @@
 import type { Lesson, PillarId } from '../types/chess-content';
 
 export const PILLAR_RELEASE_ORDER = ['openings', 'tactics', 'strategy', 'endgames'] as const;
-export const UPGRADED_PILLARS: readonly PillarId[] = ['openings'];
+export const UPGRADED_PILLARS: readonly PillarId[] = ['openings', 'tactics'];
 
 export interface CurriculumTopic {
   id: string;
@@ -54,6 +54,52 @@ export const REQUIRED_TOPICS: Readonly<Record<string, readonly CurriculumTopic[]
     { id: 'kid-closed-center', title: 'بسته شدن مرکز و مسابقه دو جناح' },
     { id: 'kid-exchange-shift', title: 'تغییر طرح پس از تعویض dxe5 و وزیرها' },
     { id: 'kid-samisch-response', title: 'مقابله با ساختار سامیش f3 و Be3' }
+  ],
+  'tactics-fork': [
+    { id: 'fork-classic', title: 'چنگال کلاسیک اسب به شاه و رخ' },
+    { id: 'fork-pawn-and-other', title: 'چنگال پیاده با پشتیبانی و دفاع حریف' },
+    { id: 'fork-safety-check', title: 'بررسی امنیت خانه فرود چنگال' }
+  ],
+  'tactics-skewer-and-trapped': [
+    { id: 'skewer-pattern', title: 'سیخ‌کوب خطی' },
+    { id: 'double-attack', title: 'حمله دوگانه با وزیر' },
+    { id: 'trapped-piece', title: 'به دام انداختن مهره' }
+  ],
+  'tactics-back-rank-mate': [
+    { id: 'back-rank-mate', title: 'مات ردیف آخر' },
+    { id: 'back-rank-luft', title: 'ایجاد راه تنفس شاه' },
+    { id: 'back-rank-double-rook', title: 'غلبه با جفت رخ و پیشگیری از غفلت' }
+  ],
+  'tactics-pin': [
+    { id: 'pin-absolute', title: 'میخ‌کوب مطلق' },
+    { id: 'pin-relative-and-pressure', title: 'میخ‌کوب نسبی و مهاجم اضافه' },
+    { id: 'pin-support-check', title: 'پشتیبانی مهره میخ‌کوب‌کننده' }
+  ],
+  'tactics-tactical-motifs': [
+    { id: 'removing-defender', title: 'حذف مدافع' },
+    { id: 'deflection', title: 'انحراف' },
+    { id: 'decoy', title: 'جذب' },
+    { id: 'clearance', title: 'پاک‌سازی' }
+  ],
+  'tactics-named-mates': [
+    { id: 'smothered-mate', title: 'مات خفه' },
+    { id: 'arabian-mate', title: 'مات عربی' },
+    { id: 'anastasia-mate', title: 'مات آناستازیا' }
+  ],
+  'tactics-discovered-attack': [
+    { id: 'double-check', title: 'کیش دوگانه' },
+    { id: 'discovered-attack', title: 'حمله کشف‌دار' },
+    { id: 'windmill', title: 'آسیاب بادی' }
+  ],
+  'tactics-zwischenzug-overload-interference': [
+    { id: 'zwischenzug', title: 'حرکت میانی' },
+    { id: 'overload', title: 'بار اضافی' },
+    { id: 'interference', title: 'تداخل' }
+  ],
+  'tactics-calculation-and-draws': [
+    { id: 'candidate-moves', title: 'مقایسه حرکت‌های نامزد' },
+    { id: 'perpetual-check', title: 'کیش دائمی' },
+    { id: 'stalemate-trick', title: 'ترفند پات' }
   ]
 };
 
