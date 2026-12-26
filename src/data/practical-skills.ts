@@ -31,7 +31,7 @@ export const PRACTICAL_SKILLS: readonly PracticalSkill[] = [
   {
     id: 'threats', title: 'بررسی تهدید و جلوگیری از اشتباه فاحش',
     levels: {
-      beginner: { task: 'تهدید فوری و مهرهٔ بی‌دفاع', successCue: 'می‌گویی با آخرین حرکت حریف چه تهدیدی به وجود آمده است.' },
+      beginner: { task: 'تهدید فوری و مهرهٔ بی‌دفاع', successCue: 'می‌گویی با آخرین حرکت حریف چه تهدیدی به وجود آمده است.', destination: { lessonId: 'openings-early-queen-traps', activityId: 'openings-traps-act-review' } },
       intermediate: { task: 'دفاع‌هایی که با حرکت از دست می‌روند', successCue: 'قبل از حرکت، خانه یا مهره‌ای را که بی‌دفاع می‌ماند بررسی می‌کنی.' },
       advanced: { task: 'حرکت میانی و ضدحمله', successCue: 'ایمنی تصمیم را در برابر تهدید مستقیم و ضدحمله می‌سنجی.' }
     }
@@ -39,15 +39,15 @@ export const PRACTICAL_SKILLS: readonly PracticalSkill[] = [
   {
     id: 'time', title: 'مدیریت زمان',
     levels: {
-      beginner: { task: 'فرق موقعیت آشنا و تهدید تازه', successCue: 'می‌گویی کدام تصمیم ارزش فکر کردن بیشتر دارد.' },
-      intermediate: { task: 'بودجهٔ حرکت و زمان ذخیره', successCue: 'برای موقعیت عادی و بحرانی زمان متناسب در نظر می‌گیری.' },
+      beginner: { task: 'فرق موقعیت آشنا و تهدید تازه', successCue: 'می‌گویی کدام تصمیم ارزش فکر کردن بیشتر دارد.', destination: { lessonId: 'openings-london-repertoire', activityId: 'openings-london-act-time' } },
+      intermediate: { task: 'بودجهٔ حرکت و زمان ذخیره', successCue: 'برای موقعیت عادی و بحرانی زمان متناسب در نظر می‌گیری.', destination: { lessonId: 'openings-black-e4-and-scotch', activityId: 'openings-scotch-act-time' } },
       advanced: { task: 'تصمیم بحرانی زیر فشار ساعت', successCue: 'در زمان تعیین‌شده تصمیم می‌گیری و بررسی ایمنی را از دست نمی‌دهی.' }
     }
   },
   {
     id: 'review', title: 'تحلیل بازی خود',
     levels: {
-      beginner: { task: 'پیدا کردن یک تهدید ندیده', successCue: 'یک تصمیم مهم را بدون موتور پیدا می‌کنی.' },
+      beginner: { task: 'پیدا کردن یک تهدید ندیده', successCue: 'یک تصمیم مهم را بدون موتور پیدا می‌کنی.', destination: { lessonId: 'openings-early-queen-traps', activityId: 'openings-traps-act-review' } },
       intermediate: { task: 'ثبت لحظهٔ بحرانی و گزینهٔ جایگزین', successCue: 'دلیل تصمیم و گزینهٔ امن‌تر را ثبت می‌کنی.' },
       advanced: { task: 'تبدیل بررسی به اقدام اصلاحی', successCue: 'نوع اشتباه و یک اقدام برای بازی بعد را مشخص می‌کنی.' }
     }
@@ -55,8 +55,8 @@ export const PRACTICAL_SKILLS: readonly PracticalSkill[] = [
   {
     id: 'engine', title: 'استفادهٔ درست از موتور',
     levels: {
-      beginner: { task: 'تحلیل شخصی پیش از گزارش موتور', successCue: 'نظر خودت را پیش از خواندن گزارش ثبت می‌کنی.' },
-      intermediate: { task: 'مقایسهٔ ادامه‌ها پس از بازی', successCue: 'دلیل تفاوت دو ادامه را به زبان شطرنج توضیح می‌دهی.' },
+      beginner: { task: 'تحلیل شخصی پیش از گزارش موتور', successCue: 'نظر خودت را پیش از خواندن گزارش ثبت می‌کنی.', destination: { lessonId: 'openings-early-queen-traps', activityId: 'openings-traps-act-review' } },
+      intermediate: { task: 'مقایسهٔ ادامه‌ها پس از بازی', successCue: 'دلیل تفاوت دو ادامه را به زبان شطرنج توضیح می‌دهی.', destination: { lessonId: 'openings-italian-game', activityId: 'openings-italian-act-engine' } },
       advanced: { task: 'سنجش جدی‌ترین دفاع و ادعای نتیجه', successCue: 'ادعای برد یا مساوی را با شاهد مناسب می‌سنجی.' }
     }
   }
