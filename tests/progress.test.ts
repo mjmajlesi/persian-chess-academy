@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ALL_LESSONS } from '../src/data/lessons';
+import { PUBLISHED_PROGRESS, PUBLISHED_PROGRESS_LESSON } from './fixtures/published-lessons';
 
 const KEY = 'persian-chess-academy:progress:v1';
 const EMPTY = { version: 1, completedLessons: [], solvedExercises: [], lastLessonId: null };
-const lesson = ALL_LESSONS[0];
+const lesson = PUBLISHED_PROGRESS_LESSON;
 const exercise = lesson.exercises[0];
 
 function installStorage() {
@@ -26,6 +26,18 @@ afterEach(() => {
 });
 
 describe('progressStore', () => {
+  it('keeps published completion and last visit without crediting a newly added exercise', async () => {
+    const storage = installStorage();
+    storage.setItem(KEY, JSON.stringify(PUBLISHED_PROGRESS));
+    const { progressStore } = await import('../src/lib/progress');
+    const second = { ...exercise, id: 'new-exercise' };
+    const expandedLesson = { ...lesson, exercises: [exercise, second] };
+
+    expect(progressStore.load()).toEqual(PUBLISHED_PROGRESS);
+    expect(progressStore.markExerciseSolved(expandedLesson, exercise.id)).toEqual(PUBLISHED_PROGRESS);
+    expect(progressStore.load().solvedExercises).not.toContain(second.id);
+  });
+
   it('persists visits and manual completion, survives a new module instance, and resets only its own key', async () => {
     const storage = installStorage();
     storage.setItem('unrelated', 'keep');

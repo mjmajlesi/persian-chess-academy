@@ -346,6 +346,10 @@ select {
   gap: 1rem;
 }
 
+.lesson-activity {
+  scroll-margin-block-start: 9rem;
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;

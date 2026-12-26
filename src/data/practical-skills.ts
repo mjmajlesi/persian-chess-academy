@@ -1,0 +1,70 @@
+import { getActivityIds } from './curriculum';
+import type { Lesson, LevelId } from '../types/chess-content';
+
+interface ActivityDestination {
+  lessonId: string;
+  activityId: string;
+}
+
+interface SkillEntry {
+  task: string;
+  successCue: string;
+  destination?: ActivityDestination;
+}
+
+interface PracticalSkill {
+  id: string;
+  title: string;
+  levels: Record<LevelId, SkillEntry>;
+}
+
+// Published targets are attached as the pillar packages add their specific activities.
+export const PRACTICAL_SKILLS: readonly PracticalSkill[] = [
+  {
+    id: 'calculation', title: 'محاسبه و حرکت‌های نامزد',
+    levels: {
+      beginner: { task: 'گزینه‌های کیش، گرفتن و تهدید', successCue: 'برای یک حرکت، پاسخ حریف را پیدا می‌کنی.' },
+      intermediate: { task: 'مقایسهٔ دو حرکت نامزد', successCue: 'هر گزینه را در برابر پاسخ جدی حریف می‌سنجی.' },
+      advanced: { task: 'دفاع‌های جایگزین و توقف ترکیب', successCue: 'دلیل انتخاب حرکت اول و رد گزینهٔ دیگر را توضیح می‌دهی.' }
+    }
+  },
+  {
+    id: 'threats', title: 'بررسی تهدید و جلوگیری از اشتباه فاحش',
+    levels: {
+      beginner: { task: 'تهدید فوری و مهرهٔ بی‌دفاع', successCue: 'می‌گویی با آخرین حرکت حریف چه تهدیدی به وجود آمده است.' },
+      intermediate: { task: 'دفاع‌هایی که با حرکت از دست می‌روند', successCue: 'قبل از حرکت، خانه یا مهره‌ای را که بی‌دفاع می‌ماند بررسی می‌کنی.' },
+      advanced: { task: 'حرکت میانی و ضدحمله', successCue: 'ایمنی تصمیم را در برابر تهدید مستقیم و ضدحمله می‌سنجی.' }
+    }
+  },
+  {
+    id: 'time', title: 'مدیریت زمان',
+    levels: {
+      beginner: { task: 'فرق موقعیت آشنا و تهدید تازه', successCue: 'می‌گویی کدام تصمیم ارزش فکر کردن بیشتر دارد.' },
+      intermediate: { task: 'بودجهٔ حرکت و زمان ذخیره', successCue: 'برای موقعیت عادی و بحرانی زمان متناسب در نظر می‌گیری.' },
+      advanced: { task: 'تصمیم بحرانی زیر فشار ساعت', successCue: 'در زمان تعیین‌شده تصمیم می‌گیری و بررسی ایمنی را از دست نمی‌دهی.' }
+    }
+  },
+  {
+    id: 'review', title: 'تحلیل بازی خود',
+    levels: {
+      beginner: { task: 'پیدا کردن یک تهدید ندیده', successCue: 'یک تصمیم مهم را بدون موتور پیدا می‌کنی.' },
+      intermediate: { task: 'ثبت لحظهٔ بحرانی و گزینهٔ جایگزین', successCue: 'دلیل تصمیم و گزینهٔ امن‌تر را ثبت می‌کنی.' },
+      advanced: { task: 'تبدیل بررسی به اقدام اصلاحی', successCue: 'نوع اشتباه و یک اقدام برای بازی بعد را مشخص می‌کنی.' }
+    }
+  },
+  {
+    id: 'engine', title: 'استفادهٔ درست از موتور',
+    levels: {
+      beginner: { task: 'تحلیل شخصی پیش از گزارش موتور', successCue: 'نظر خودت را پیش از خواندن گزارش ثبت می‌کنی.' },
+      intermediate: { task: 'مقایسهٔ ادامه‌ها پس از بازی', successCue: 'دلیل تفاوت دو ادامه را به زبان شطرنج توضیح می‌دهی.' },
+      advanced: { task: 'سنجش جدی‌ترین دفاع و ادعای نتیجه', successCue: 'ادعای برد یا مساوی را با شاهد مناسب می‌سنجی.' }
+    }
+  }
+];
+
+export function getPracticalActivityPath(destination: ActivityDestination, lesson?: Lesson): string | null {
+  if (!lesson || lesson.id !== destination.lessonId || !getActivityIds(lesson).includes(destination.activityId)) {
+    return null;
+  }
+  return `/lesson/${encodeURIComponent(lesson.id)}?activity=${encodeURIComponent(destination.activityId)}`;
+}

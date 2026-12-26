@@ -114,6 +114,9 @@ export function HomePage() {
           <Link to="/glossary" className="btn">
             مرور واژه‌نامه
           </Link>
+          <Link to="/practical-skills" className="btn">
+            مهارت بازی عملی
+          </Link>
         </div>
       </section>
 

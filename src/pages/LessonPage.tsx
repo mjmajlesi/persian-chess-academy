@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ExercisePanel } from '../components/ExercisePanel';
 import { MoveViewer } from '../components/MoveViewer';
 import { RichText } from '../components/RichText';
+import { getActivityIds } from '../data/curriculum';
 import {
   getAdjacentLessons,
   getLessonById,
@@ -12,7 +13,8 @@ import { getLevelById } from '../data/levels';
 import { getPillarById } from '../data/pillars';
 import { toPersianDigits } from '../lib/format';
 import { progressStore } from '../lib/progress';
-import type { Lesson } from '../types/chess-content';
+import { replayLine, resolveOpeningBranch } from '../lib/replay-line';
+import type { Lesson, OpeningOverview } from '../types/chess-content';
 import { NotFoundPage } from './NotFoundPage';
 
 export function LessonPage() {
@@ -25,13 +27,57 @@ export function LessonPage() {
   return <LessonContent key={lesson.id} lesson={lesson} />;
 }
 
-function LessonContent({ lesson }: { lesson: Lesson }) {
+function ActivityAnchor({ id, children }: { id: string; children: ReactNode }) {
+  return <div id={`activity-${id}`} className="lesson-activity" tabIndex={-1}>{children}</div>;
+}
+
+const OPENING_FIELDS: Record<keyof OpeningOverview, string> = {
+  idea: 'ایدهٔ گشایش',
+  pawnStructure: 'ساختار پیاده‌ای',
+  whitePlan: 'طرح سفید',
+  blackPlan: 'طرح سیاه',
+  keySquares: 'خانه‌های کلیدی',
+  keyFiles: 'ستون‌های کلیدی',
+  outOfBook: 'وقتی حریف از خط اصلی خارج می‌شود'
+};
+
+export function LessonContent({ lesson, trackProgress = true }: { lesson: Lesson; trackProgress?: boolean }) {
+  const [searchParams] = useSearchParams();
+  const activityId = searchParams.get('activity');
+  const hasActivity = activityId !== null && getActivityIds(lesson).includes(activityId);
   const [progress, setProgress] = useState(progressStore.load);
   const completed = progress.completedLessons.includes(lesson.id);
+  const { openingOverview } = lesson;
 
   useEffect(() => {
-    setProgress(progressStore.markLessonVisited(lesson.id));
-  }, [lesson.id]);
+    if (trackProgress) setProgress(progressStore.markLessonVisited(lesson.id));
+  }, [lesson.id, trackProgress]);
+
+  useEffect(() => {
+    if (!hasActivity) return;
+    const target = document.getElementById(`activity-${activityId}`);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [activityId, hasActivity, lesson.id]);
+
+  const mainLine = lesson.examples[0];
+  const branches = useMemo(() => {
+    if (!lesson.openingBranches?.length) return [];
+    let mainSteps;
+    try {
+      mainSteps = mainLine ? replayLine(mainLine).steps : null;
+    } catch {
+      mainSteps = null;
+    }
+
+    return lesson.openingBranches.map((branch) => {
+      try {
+        return { branch, line: mainSteps ? resolveOpeningBranch(mainLine, mainSteps, branch) : null };
+      } catch {
+        return { branch, line: null };
+      }
+    });
+  }, [lesson.openingBranches, mainLine]);
 
   const pillar = getPillarById(lesson.pillarId);
   const levelInfo = getLevelById(lesson.level);
@@ -126,6 +172,10 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         </div>
       </header>
 
+      {activityId !== null && !hasActivity && (
+        <p className="alert" role="status">این فعالیت پیدا نشد. می‌توانی درس را از ابتدا بخوانی.</p>
+      )}
+
       <section className="section-block card" aria-labelledby="lesson-intro-title">
         <h2 id="lesson-intro-title" className="section-title">
           آموزش ساده
@@ -137,6 +187,20 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         ))}
       </section>
 
+      {openingOverview && (
+        <section className="section-block card" aria-labelledby="opening-overview-title">
+          <h2 id="opening-overview-title" className="section-title">ایده‌ها و طرح گشایش</h2>
+          <dl>
+            {(Object.keys(OPENING_FIELDS) as (keyof OpeningOverview)[]).map((field) => (
+              <div key={field}>
+                <dt><strong>{OPENING_FIELDS[field]}</strong></dt>
+                <dd><RichText text={openingOverview[field]} /></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       {lesson.examples.length > 0 && (
         <section className="section-block" aria-labelledby="lesson-examples-title">
           <h2 id="lesson-examples-title" className="section-title">
@@ -144,7 +208,28 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
           </h2>
           <div className="section-stack">
             {lesson.examples.map((example) => (
-              <MoveViewer key={`${lesson.id}:${example.id}`} example={example} />
+              <ActivityAnchor id={example.id} key={`${lesson.id}:${example.id}`}>
+                <MoveViewer example={example} />
+              </ActivityAnchor>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {branches.length > 0 && (
+        <section className="section-block" aria-labelledby="lesson-branches-title">
+          <h2 id="lesson-branches-title" className="section-title">شاخه‌های گشایش</h2>
+          <div className="section-stack">
+            {branches.map(({ branch, line }) => (
+              <ActivityAnchor id={branch.id} key={branch.id}>
+                {line ? <MoveViewer example={line} /> : (
+                  <p className="alert alert-danger" role="alert">
+                    نقطهٔ شروع «<RichText text={branch.title} />» معتبر نیست و قابل نمایش نیست.
+                  </p>
+                )}
+                <p><strong>دلیل ادامه: </strong><RichText text={branch.rationale} /></p>
+                <p><strong>طرح بعدی: </strong><RichText text={branch.nextPlan} /></p>
+              </ActivityAnchor>
             ))}
           </div>
         </section>
@@ -157,12 +242,15 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
           </h2>
           <div className="section-stack">
             {lesson.exercises.map((exercise) => (
-              <ExercisePanel
-                key={exercise.id}
-                exercise={exercise}
-                solved={progress.solvedExercises.includes(exercise.id)}
-                onSolved={(exerciseId) => setProgress(progressStore.markExerciseSolved(lesson, exerciseId))}
-              />
+              <ActivityAnchor id={exercise.id} key={exercise.id}>
+                <ExercisePanel
+                  exercise={exercise}
+                  solved={progress.solvedExercises.includes(exercise.id)}
+                  onSolved={trackProgress
+                    ? (exerciseId) => setProgress(progressStore.markExerciseSolved(lesson, exerciseId))
+                    : undefined}
+                />
+              </ActivityAnchor>
             ))}
           </div>
         </section>
@@ -174,12 +262,38 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
             اشتباه‌های رایج
           </h2>
           <ul style={{ margin: 0, paddingInlineStart: '1.35rem' }}>
-            {lesson.commonMistakes.map((mistake, index) => (
-              <li key={index} style={{ marginBottom: index === lesson.commonMistakes.length - 1 ? 0 : '0.5rem' }}>
-                <RichText text={mistake} />
-              </li>
-            ))}
+            {lesson.commonMistakes.map((mistake, index) => {
+              const style = { marginBottom: index === lesson.commonMistakes.length - 1 ? 0 : '0.5rem' };
+              if (typeof mistake === 'string') {
+                return <li key={index} style={style}><RichText text={mistake} /></li>;
+              }
+              return (
+                <li key={mistake.id} style={style}>
+                  <ActivityAnchor id={mistake.id}>
+                    {mistake.kind === 'position' ? <MoveViewer example={mistake} /> : (
+                      <h3><RichText text={mistake.title} /></h3>
+                    )}
+                    <p><RichText text={mistake.explanation} /></p>
+                    {mistake.kind === 'conceptual' && (
+                      <p><strong>چرا بدون صفحه؟ </strong><RichText text={mistake.withoutBoardReason} /></p>
+                    )}
+                  </ActivityAnchor>
+                </li>
+              );
+            })}
           </ul>
+        </section>
+      )}
+
+      {!!lesson.activities?.length && (
+        <section className="section-block card" aria-labelledby="lesson-activities-title">
+          <h2 id="lesson-activities-title" className="section-title">مهارت بازی عملی</h2>
+          {lesson.activities.map((activity) => (
+            <ActivityAnchor id={activity.id} key={activity.id}>
+              <h3><RichText text={activity.title} /></h3>
+              <p><RichText text={activity.instruction} /></p>
+            </ActivityAnchor>
+          ))}
         </section>
       )}
 
@@ -220,7 +334,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         </div>
 
         <div>
-          <div className="lesson-completion" role="status">
+          {trackProgress && <div className="lesson-completion" role="status">
             {completed ? (
               <span className="badge badge-success">درس تکمیل شده است</span>
             ) : (
@@ -229,7 +343,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
                 تکمیل درس
               </button>
             )}
-          </div>
+          </div>}
           {next ? (
             <Link to={`/lesson/${next.id}`} className="btn btn-primary">
               <span>درس بعدی: <RichText text={next.title} /> ←</span>

@@ -1,72 +1,37 @@
-import { Chess } from 'chess.js';
 import { useMemo, useState } from 'react';
 import { toPersianDigits } from '../lib/format';
-import type { InteractiveExample } from '../types/chess-content';
-import { ChessBoard, type ChessMoveHighlight } from './ChessBoard';
+import { replayLine, replayMistake } from '../lib/replay-line';
+import type { InteractiveExample, PositionalMistake } from '../types/chess-content';
+import { ChessBoard } from './ChessBoard';
 import { RichText } from './RichText';
 
 interface MoveViewerProps {
-  example: InteractiveExample;
-}
-
-interface ComputedStep {
-  fen: string;
-  note?: string;
-  lastMove: ChessMoveHighlight | null;
-  moveLabel: string | null;
+  example: InteractiveExample | PositionalMistake;
 }
 
 export function MoveViewer({ example }: MoveViewerProps) {
   const [stepIndex, setStepIndex] = useState(0);
 
-  const computed = useMemo(() => {
-    if (example.moves.length === 0) {
-      return { steps: [], error: 'مثالی برای نمایش وجود ندارد.' };
-    }
-
+  const kind = 'kind' in example ? example.kind : undefined;
+  const steps = useMemo(() => {
     try {
-      const chess = new Chess(example.fen);
-      let moveNumber = Number(chess.fen().split(' ')[5]);
-      const steps: ComputedStep[] = [
-        {
-          fen: chess.fen(),
-          lastMove: null,
-          moveLabel: null
-        }
-      ];
-
-      for (const [idx, move] of example.moves.entries()) {
-        const result = chess.move(move.san);
-        const prefix = result.color === 'w' ? `${moveNumber}.` : idx === 0 ? `${moveNumber}...` : '';
-        steps.push({
-          fen: chess.fen(),
-          note: move.note,
-          lastMove: { from: result.from, to: result.to },
-          moveLabel: prefix ? `${prefix} ${result.san}` : result.san
-        });
-        if (result.color === 'b') moveNumber += 1;
-      }
-
-      return { steps, error: null };
+      return ('kind' in example ? replayMistake(example) : replayLine(example)).steps;
     } catch {
-      return {
-        steps: [],
-        error: 'موقعیت یا یکی از حرکات این مثال معتبر نیست و قابل نمایش نیست.'
-      };
+      return null;
     }
   }, [example]);
 
-  if (computed.error || computed.steps.length === 0) {
+  if (!steps) {
     return (
       <div className="alert alert-danger" role="alert">
-        {computed.error ?? 'مثالی برای نمایش وجود ندارد.'}
+        موقعیت یا یکی از حرکات «<RichText text={example.title} />» معتبر نیست و قابل نمایش نیست.
       </div>
     );
   }
 
-  const maxIndex = computed.steps.length - 1;
+  const maxIndex = steps.length - 1;
   const safeIndex = Math.min(stepIndex, maxIndex);
-  const current = computed.steps[safeIndex];
+  const current = steps[safeIndex];
 
   return (
     <div className="card">
@@ -99,7 +64,7 @@ export function MoveViewer({ example }: MoveViewerProps) {
         {example.orientation === 'white' ? 'مهره‌های سفید در پایین صفحه‌اند.' : 'مهره‌های سیاه در پایین صفحه‌اند.'}
       </p>
 
-      <div className="move-controls" role="group" aria-label="کنترل پیمایش حرکات مثال">
+      <div className="move-controls" role="group" aria-label="کنترل پیمایش حرکات">
         <button
           type="button"
           className="btn"
@@ -138,8 +103,8 @@ export function MoveViewer({ example }: MoveViewerProps) {
         </button>
       </div>
 
-      <ul className="move-list" dir="ltr" role="list" aria-label="فهرست حرکات مثال">
-        {computed.steps.slice(1).map((step, idx) => {
+      <ul className="move-list" dir="ltr" role="list" aria-label="فهرست حرکات">
+        {steps.slice(1).map((step, idx) => {
           const targetIndex = idx + 1;
           const isActive = safeIndex === targetIndex;
           return (
@@ -159,9 +124,13 @@ export function MoveViewer({ example }: MoveViewerProps) {
 
       <div className="alert" aria-live="polite">
         {safeIndex === 0 ? (
-          <span>موقعیت شروع مثال. با دکمه «بعدی» یا کلیک روی هر حرکت، ادامه را ببین.</span>
+          <span>موقعیت شروع. با دکمه «بعدی» یا کلیک روی هر حرکت، ادامه را ببین.</span>
         ) : current.note ? (
-          <RichText text={current.note} />
+          <>
+            {'kind' in example && safeIndex === example.mistakePly && <strong>حرکت اشتباه: </strong>}
+            {kind === 'position' && safeIndex === maxIndex && <strong>پیامد: </strong>}
+            <RichText text={current.note} />
+          </>
         ) : (
           <span>
             حرکت فعال:{' '}

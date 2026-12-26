@@ -39,6 +39,53 @@ export interface InteractiveExample {
   moves: ExampleMove[];
 }
 
+export interface OpeningBranch {
+  id: string;
+  title: string;
+  decisionPly: number;
+  moves: ExampleMove[];
+  rationale: string;
+  nextPlan: string;
+  orientation?: BoardOrientation;
+}
+
+export interface OpeningOverview {
+  idea: string;
+  pawnStructure: string;
+  whitePlan: string;
+  blackPlan: string;
+  keySquares: string;
+  keyFiles: string;
+  outOfBook: string;
+}
+
+export interface PositionalMistake extends InteractiveExample {
+  kind: 'position';
+  explanation: string;
+  mistakePly: number;
+  immediateResult?: 'checkmate' | 'stalemate' | 'insufficient-material';
+}
+
+export interface ConceptualMistake {
+  kind: 'conceptual';
+  id: string;
+  title: string;
+  explanation: string;
+  withoutBoardReason: string;
+}
+
+export interface LessonActivity {
+  id: string;
+  title: string;
+  instruction: string;
+}
+
+export interface TopicEvidence {
+  topicId: string;
+  activityId: string;
+  ply?: number;
+}
+
 export interface Exercise {
   id: string;
   prompt: string;
@@ -49,6 +96,7 @@ export interface Exercise {
   wrongFeedback: string;
   explanation: string;
   source: ContentSource;
+  branchId?: string;
 }
 
 export interface Lesson {
@@ -64,7 +112,11 @@ export interface Lesson {
   intro: string[];
   examples: InteractiveExample[];
   exercises: Exercise[];
-  commonMistakes: string[];
+  commonMistakes: (string | PositionalMistake | ConceptualMistake)[];
+  openingOverview?: OpeningOverview;
+  openingBranches?: OpeningBranch[];
+  activities?: LessonActivity[];
+  coverage?: TopicEvidence[];
   summary: string[];
   source: ContentSource;
   structuralException?: string;
