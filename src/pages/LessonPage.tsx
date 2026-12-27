@@ -264,9 +264,6 @@ export function LessonContent({ lesson, trackProgress = true }: { lesson: Lesson
           <ul style={{ margin: 0, paddingInlineStart: '1.35rem' }}>
             {lesson.commonMistakes.map((mistake, index) => {
               const style = { marginBottom: index === lesson.commonMistakes.length - 1 ? 0 : '0.5rem' };
-              if (typeof mistake === 'string') {
-                return <li key={index} style={style}><RichText text={mistake} /></li>;
-              }
               return (
                 <li key={mistake.id} style={style}>
                   <ActivityAnchor id={mistake.id}>

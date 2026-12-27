@@ -9,7 +9,7 @@ interface ActivityDestination {
 interface SkillEntry {
   task: string;
   successCue: string;
-  destination?: ActivityDestination;
+  destination: ActivityDestination;
 }
 
 interface PracticalSkill {
@@ -18,12 +18,11 @@ interface PracticalSkill {
   levels: Record<LevelId, SkillEntry>;
 }
 
-// Published targets are attached as the pillar packages add their specific activities.
 export const PRACTICAL_SKILLS: readonly PracticalSkill[] = [
   {
     id: 'calculation', title: 'محاسبه و حرکت‌های نامزد',
     levels: {
-      beginner: { task: 'گزینه‌های کیش، گرفتن و تهدید', successCue: 'برای یک حرکت، پاسخ حریف را پیدا می‌کنی.' },
+      beginner: { task: 'گزینه‌های کیش، گرفتن و تهدید', successCue: 'برای یک حرکت، پاسخ حریف را پیدا می‌کنی.', destination: { lessonId: 'endgames-two-rooks-mate', activityId: 'endgames-ladder-act-calc' } },
       intermediate: { task: 'مقایسهٔ دو حرکت نامزد', successCue: 'هر گزینه را در برابر پاسخ جدی حریف می‌سنجی.', destination: { lessonId: 'tactics-pin', activityId: 'tactics-pin-act-calc' } },
       advanced: { task: 'دفاع‌های جایگزین و توقف ترکیب', successCue: 'دلیل انتخاب حرکت اول و رد گزینهٔ دیگر را توضیح می‌دهی.', destination: { lessonId: 'tactics-calculation-and-draws', activityId: 'tactics-calc-act-calc' } }
     }
@@ -57,7 +56,7 @@ export const PRACTICAL_SKILLS: readonly PracticalSkill[] = [
     levels: {
       beginner: { task: 'تحلیل شخصی پیش از گزارش موتور', successCue: 'نظر خودت را پیش از خواندن گزارش ثبت می‌کنی.', destination: { lessonId: 'openings-early-queen-traps', activityId: 'openings-traps-act-review' } },
       intermediate: { task: 'مقایسهٔ ادامه‌ها پس از بازی', successCue: 'دلیل تفاوت دو ادامه را به زبان شطرنج توضیح می‌دهی.', destination: { lessonId: 'openings-italian-game', activityId: 'openings-italian-act-engine' } },
-      advanced: { task: 'سنجش جدی‌ترین دفاع و ادعای نتیجه', successCue: 'ادعای برد یا مساوی را با شاهد مناسب می‌سنجی.', destination: { lessonId: 'tactics-calculation-and-draws', activityId: 'tactics-calc-act-engine' } }
+      advanced: { task: 'سنجش جدی‌ترین دفاع و ادعای نتیجه', successCue: 'ادعای برد یا مساوی را با شاهد مناسب می‌سنجی.', destination: { lessonId: 'endgames-rook-draws', activityId: 'endgames-rook-draws-act-engine' } }
     }
   }
 ];

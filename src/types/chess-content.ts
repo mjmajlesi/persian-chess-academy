@@ -112,7 +112,7 @@ export interface Lesson {
   intro: string[];
   examples: InteractiveExample[];
   exercises: Exercise[];
-  commonMistakes: (string | PositionalMistake | ConceptualMistake)[];
+  commonMistakes: (PositionalMistake | ConceptualMistake)[];
   openingOverview?: OpeningOverview;
   openingBranches?: OpeningBranch[];
   activities?: LessonActivity[];

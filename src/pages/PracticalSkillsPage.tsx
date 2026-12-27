@@ -25,9 +25,7 @@ export function PracticalSkillsPage() {
       <div className="section-stack">
         {PRACTICAL_SKILLS.map((skill) => {
           const entry = skill.levels[level];
-          const path = entry.destination
-            ? getPracticalActivityPath(entry.destination, getLessonById(entry.destination.lessonId))
-            : null;
+          const path = getPracticalActivityPath(entry.destination, getLessonById(entry.destination.lessonId));
           return (
             <section key={skill.id} className="card">
               <h2 className="section-title">{skill.title}</h2>
