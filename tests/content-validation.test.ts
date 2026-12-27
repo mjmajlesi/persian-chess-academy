@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getActivityIds, PILLAR_RELEASE_ORDER, REQUIRED_TOPICS, UPGRADED_PILLARS } from '../src/data/curriculum';
+import { getActivityIds, REQUIRED_TOPICS } from '../src/data/curriculum';
 import { ALL_LESSONS } from '../src/data/lessons';
 import { LEVELS } from '../src/data/levels';
 import { PILLARS } from '../src/data/pillars';
@@ -61,7 +61,7 @@ function validateLessons(lessons: Lesson[]) {
       expect(lesson.examples.length, `${label}: missing interactive board/example`).toBeGreaterThan(0);
       expect(lesson.exercises.length, `${label}: missing interactive exercise`).toBeGreaterThan(0);
       expect(lesson.commonMistakes.some((mistake) =>
-        isNonEmptyString(typeof mistake === 'string' ? mistake : mistake.explanation)
+        isNonEmptyString(mistake.explanation)
       ), `${label}: missing common mistakes`).toBe(true);
       expect(lesson.summary.some(isNonEmptyString), `${label}: missing summary`).toBe(true);
     }
@@ -102,6 +102,9 @@ function validateLessons(lessons: Lesson[]) {
       seenExerciseIds.add(exercise.id);
 
       assertValidSource(exercise.source, exLabel);
+      for (const field of ['prompt', 'hint', 'wrongFeedback', 'explanation'] as const) {
+        expect(isNonEmptyString(exercise[field]), `${exLabel}: missing ${field}`).toBe(true);
+      }
 
       expect(() => loadPosition(exercise.fen), `${exLabel}: invalid FEN "${exercise.fen}"`).not.toThrow();
       expect(exercise.solutions.length, `${exLabel}: must include at least 1 solution`).toBeGreaterThan(0);
@@ -158,7 +161,10 @@ function makeValidLesson(overrides: Partial<Lesson> = {}): Lesson {
         }
       }
     ],
-    commonMistakes: ['اشتباه نمونه'],
+    commonMistakes: [{
+      kind: 'conceptual', id: 'sample-mistake', title: 'اشتباه نمونه',
+      explanation: 'متن نمونه', withoutBoardReason: 'نکتهٔ کلی است.'
+    }],
     summary: ['جمع‌بندی نمونه'],
     source: {
       origin: 'نمونه تست اعتبارسنجی',
@@ -171,8 +177,13 @@ function makeValidLesson(overrides: Partial<Lesson> = {}): Lesson {
 describe('Lesson content validation (authored lessons)', () => {
   it('validates all authored lessons', () => {
     validateLessons(ALL_LESSONS);
-    validateReleaseShape(ALL_LESSONS, UPGRADED_PILLARS);
-    validateExpansionContent(ALL_LESSONS, UPGRADED_PILLARS, REQUIRED_TOPICS);
+    validateReleaseShape(ALL_LESSONS);
+    validateExpansionContent(ALL_LESSONS, REQUIRED_TOPICS);
+    expect(ALL_LESSONS.flatMap(({ examples }) => examples).length).toBeGreaterThanOrEqual(72);
+    expect(ALL_LESSONS.flatMap(({ exercises }) => exercises).length).toBeGreaterThanOrEqual(108);
+    expect(ALL_LESSONS.flatMap(({ openingBranches }) => openingBranches ?? []).length).toBeGreaterThanOrEqual(27);
+    expect(ALL_LESSONS.flatMap(({ commonMistakes }) => commonMistakes)
+      .filter(({ kind }) => kind === 'position').length).toBeGreaterThanOrEqual(45);
   });
 
   it('keeps the identity, route and exercise IDs of all twelve published lessons', () => {
@@ -307,54 +318,44 @@ describe('curriculum expansion gate', () => {
       { id: 'synthetic-transfer', title: 'Synthetic transfer' }
     ]
   };
-  const upgraded: readonly ['openings'] = ['openings'];
   const firstBranch = SAMPLE_OPENING.openingBranches![0];
 
   it('accepts a complete synthetic opening with three branches, two mistakes and distinct exercises', () => {
     validateLessons([SAMPLE_OPENING]);
-    validateExpansionContent([SAMPLE_OPENING], upgraded, topics);
+    validateExpansionContent([SAMPLE_OPENING], topics);
   });
 
-  it.each([0, 1, 2, 3, 4])('accepts the exact distribution for release stage %i', (stage) => {
-    const active = PILLAR_RELEASE_ORDER.slice(0, stage);
-    const sample = PILLAR_RELEASE_ORDER.flatMap((pillarId) => LEVELS.flatMap(({ id: level }) =>
-      Array.from({ length: active.includes(pillarId) ? 3 : 1 }, (_, index) => ({
-        ...SAMPLE_OPENING, id: `${pillarId}-${level}-${index}`, pillarId, level
-      }))
-    ));
-    validateReleaseShape(sample, active);
-    expect(() => validateReleaseShape(sample.slice(1), active)).toThrow(/catalog size/);
-  });
-
-  it('rejects upgrading a pillar out of order', () => {
-    expect(() => validateReleaseShape(ALL_LESSONS, ['tactics'])).toThrow(/release order/);
+  it('rejects a missing lesson and an uneven final distribution', () => {
+    expect(() => validateReleaseShape(ALL_LESSONS.slice(1))).toThrow(/catalog size/);
+    const [first, ...rest] = ALL_LESSONS;
+    expect(() => validateReleaseShape([{ ...first, level: 'advanced' }, ...rest])).toThrow(/openings\/beginner count/);
   });
 
   it('rejects too few branches and distinct branches at only one decision', () => {
     const [first, second, third] = SAMPLE_OPENING.openingBranches!;
-    expect(() => validateExpansionContent([{ ...SAMPLE_OPENING, openingBranches: [first, second] }], upgraded, topics))
+    expect(() => validateExpansionContent([{ ...SAMPLE_OPENING, openingBranches: [first, second] }], topics))
       .toThrow(/too few opening branches/);
     const altered = { ...third, decisionPly: 1, moves: [{ san: 'd5' }, { san: 'exd5' }] };
-    expect(() => validateExpansionContent([{ ...SAMPLE_OPENING, openingBranches: [first, second, altered] }], upgraded, topics))
+    expect(() => validateExpansionContent([{ ...SAMPLE_OPENING, openingBranches: [first, second, altered] }], topics))
       .toThrow(/too few distinct decision positions/);
   });
 
   it('rejects duplicate deviations, an illegal branch continuation and an invalid branch exercise reference', () => {
     expect(() => validateExpansionContent([{
       ...SAMPLE_OPENING, openingBranches: [...SAMPLE_OPENING.openingBranches!, { ...firstBranch, id: 'duplicate' }]
-    }], upgraded, topics)).toThrow(/duplicate opening deviation/);
+    }], topics)).toThrow(/duplicate opening deviation/);
 
     expect(() => validateExpansionContent([{
       ...SAMPLE_OPENING, openingBranches: [
         { ...firstBranch, moves: [{ san: 'c5' }, { san: 'Qh6' }] }, ...SAMPLE_OPENING.openingBranches!.slice(1)
       ]
-    }], upgraded, topics)).toThrow(/branch-one.*ply 2.*SAN/);
+    }], topics)).toThrow(/branch-one.*ply 2.*SAN/);
 
     expect(() => validateExpansionContent([{
       ...SAMPLE_OPENING, exercises: [
         { ...SAMPLE_OPENING.exercises[0], branchId: 'missing' }, ...SAMPLE_OPENING.exercises.slice(1)
       ]
-    }], upgraded, topics)).toThrow(/unknown opening branch/);
+    }], topics)).toThrow(/unknown opening branch/);
   });
 
   it('rejects overlaps at intermediate branch positions even if the clocks differ', () => {
@@ -362,59 +363,43 @@ describe('curriculum expansion gate', () => {
     const lesson = { ...SAMPLE_OPENING, exercises: [
       { ...SAMPLE_OPENING.exercises[0], fen: shared }, ...SAMPLE_OPENING.exercises.slice(1)
     ] };
-    expect(() => validateExpansionContent([lesson], upgraded, topics)).toThrow(/overlaps an example or branch snapshot/);
+    expect(() => validateExpansionContent([lesson], topics)).toThrow(/overlaps an example or branch snapshot/);
   });
 
-  it('does not extend an existing legacy exception to a newly added snapshot', () => {
-    const position = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
-    const oldExample = {
-      ...SAMPLE_OPENING.examples[0],
-      id: 'openings-italian-ex-1',
-      moves: [{ san: 'e4' }, { san: 'e5' }, { san: 'Nf3' }, { san: 'Nc6' }, { san: 'Bc4' }]
-    };
-    const italian = makeValidLesson({
-      id: PUBLISHED_LESSONS[1].id,
-      examples: [oldExample],
-      exercises: [{ ...makeValidLesson().exercises[0], id: PUBLISHED_LESSONS[1].exerciseId, fen: position, solutions: ['Bc4'] }]
-    });
-    expect(() => validateExpansionContent([italian], [], {})).not.toThrow();
-    const updated = {
-      ...italian,
-      examples: [oldExample, { ...oldExample, id: 'new-copy' }]
-    };
-    expect(() => validateExpansionContent([updated], [], {}))
-      .toThrow(/openings-italian-quiz-1: exercise overlaps an example or branch snapshot/);
-  });
-
-  it('rejects legacy text or conceptual mistakes without a reason in an upgraded lesson', () => {
-    expect(() => validateExpansionContent([{
-      ...SAMPLE_OPENING, commonMistakes: [...SAMPLE_OPENING.commonMistakes, 'متن قدیمی']
-    }], upgraded, topics)).toThrow(/legacy mistake/);
+  it('rejects conceptual mistakes without a reason', () => {
     expect(() => validateExpansionContent([{
       ...SAMPLE_OPENING,
       commonMistakes: [...SAMPLE_OPENING.commonMistakes, {
         kind: 'conceptual', id: 'missing-reason', title: 'نمونه', explanation: 'متن', withoutBoardReason: ' '
       }]
-    }], upgraded, topics)).toThrow(/withoutBoardReason/);
+    }], topics)).toThrow(/withoutBoardReason/);
   });
 
   it('rejects uncovered, unknown or ambiguous subtopic evidence', () => {
     const coverage = SAMPLE_OPENING.coverage!;
-    expect(() => validateExpansionContent([{ ...SAMPLE_OPENING, coverage: coverage.slice(0, 1) }], upgraded, topics))
+    expect(() => validateExpansionContent([{ ...SAMPLE_OPENING, coverage: coverage.slice(0, 1) }], topics))
       .toThrow(/uncovered topic/);
     expect(() => validateExpansionContent([{ ...SAMPLE_OPENING, coverage: [
       ...coverage, { ...coverage[0], topicId: 'unknown' }
-    ] }], upgraded, topics)).toThrow(/unknown topic/);
+    ] }], topics)).toThrow(/unknown topic/);
     expect(() => validateExpansionContent([{ ...SAMPLE_OPENING, coverage: [
       coverage[0], { ...coverage[0], topicId: coverage[1].topicId }
-    ] }], upgraded, topics)).toThrow(/distinct evidence/);
+    ] }], topics)).toThrow(/distinct evidence/);
   });
 
   it('shows five skills at every level and resolves links only to existing activity IDs', () => {
     expect(PRACTICAL_SKILLS).toHaveLength(5);
+    const pillars = new Set<string>();
     for (const skill of PRACTICAL_SKILLS) {
       expect(Object.keys(skill.levels).sort()).toEqual(LEVELS.map(({ id }) => id).sort());
+      for (const level of LEVELS) {
+        const destination = skill.levels[level.id].destination;
+        const lesson = ALL_LESSONS.find(({ id }) => id === destination.lessonId);
+        expect(getPracticalActivityPath(destination, lesson), `${skill.id}/${level.id}`).not.toBeNull();
+        pillars.add(lesson!.pillarId);
+      }
     }
+    expect(pillars).toEqual(VALID_PILLAR_IDS);
     expect(getActivityIds(SAMPLE_OPENING)).toContain('practice-anchor');
     expect(getPracticalActivityPath({ lessonId: SAMPLE_OPENING.id, activityId: 'practice-anchor' }, SAMPLE_OPENING))
       .toBe('/lesson/curriculum-sample?activity=practice-anchor');

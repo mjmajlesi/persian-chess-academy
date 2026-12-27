@@ -2,47 +2,23 @@ import { expect } from 'vitest';
 import { getActivityIds, PILLAR_RELEASE_ORDER, type CurriculumTopic } from '../src/data/curriculum';
 import { LEVELS } from '../src/data/levels';
 import { positionKey, replayLine, replayMistake, resolveOpeningBranch, type ReplayStep } from '../src/lib/replay-line';
-import type { Lesson, OpeningOverview, PillarId, TopicEvidence } from '../src/types/chess-content';
+import type { Lesson, OpeningOverview, TopicEvidence } from '../src/types/chess-content';
 
 const openingFields: readonly (keyof OpeningOverview)[] = [
   'idea', 'pawnStructure', 'whitePlan', 'blackPlan', 'keySquares', 'keyFiles', 'outOfBook'
 ];
-
-const legacyOverlaps: Readonly<Record<string, { position: string; snapshots: readonly string[] }>> = {
-  'openings-italian-quiz-1': {
-    position: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -',
-    snapshots: [
-      'openings-center-and-development/openings-center-ex-1@4',
-      'openings-italian-game/openings-italian-ex-1@4',
-      'strategy-king-safety/strategy-king-safety-ex-1@4'
-    ]
-  },
-  'openings-sicilian-quiz-1': {
-    position: 'rnbqkbnr/pp2pppp/3p4/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq -',
-    snapshots: ['openings-sicilian-structure/openings-sicilian-ex-1@5']
-  },
-  'strategy-king-safety-quiz-1': {
-    position: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -',
-    snapshots: [
-      'openings-center-and-development/openings-center-ex-1@6',
-      'openings-italian-game/openings-italian-ex-1@6',
-      'strategy-king-safety/strategy-king-safety-ex-1@6'
-    ]
-  }
-};
 
 interface LessonLines {
   lesson: Lesson;
   examples: Map<string, ReplayStep[]>;
 }
 
-export function validateReleaseShape(lessons: readonly Lesson[], upgraded: readonly PillarId[]) {
-  expect(upgraded, 'upgraded pillars must follow the release order').toEqual(PILLAR_RELEASE_ORDER.slice(0, upgraded.length));
-  expect(lessons, 'catalog size for release stage').toHaveLength(12 + upgraded.length * 6);
+export function validateReleaseShape(lessons: readonly Lesson[]) {
+  expect(lessons, 'catalog size').toHaveLength(36);
   for (const pillar of PILLAR_RELEASE_ORDER) {
     for (const level of LEVELS) {
       expect(lessons.filter((lesson) => lesson.pillarId === pillar && lesson.level === level.id),
-        `${pillar}/${level.id} count`).toHaveLength(upgraded.includes(pillar) ? 3 : 1);
+        `${pillar}/${level.id} count`).toHaveLength(3);
     }
   }
 }
@@ -51,7 +27,7 @@ function assertText(text: string | undefined, label: string) {
   expect(Boolean(text?.trim()), `${label}: missing text`).toBe(true);
 }
 
-function collectLines(lesson: Lesson, upgraded: boolean): LessonLines {
+function collectLines(lesson: Lesson): LessonLines {
   const examples = new Map(lesson.examples.map((example) => [example.id, replayLine(example).steps]));
   const branches = lesson.openingBranches ?? [];
   const main = lesson.examples[0];
@@ -62,7 +38,7 @@ function collectLines(lesson: Lesson, upgraded: boolean): LessonLines {
   const ids = getActivityIds(lesson);
   expect(new Set(ids).size, `${lesson.id}: duplicate activity id`).toBe(ids.length);
 
-  if (upgraded && lesson.pillarId === 'openings') {
+  if (lesson.pillarId === 'openings') {
     expect(branches.length, `${lesson.id}: too few opening branches`).toBeGreaterThanOrEqual(3);
     for (const field of openingFields) assertText(lesson.openingOverview?.[field], `${lesson.id}/${field}`);
   }
@@ -91,21 +67,16 @@ function collectLines(lesson: Lesson, upgraded: boolean): LessonLines {
       expect(branchIds.has(exercise.branchId), `${lesson.id}/${exercise.id}: unknown opening branch`).toBe(true);
     }
   }
-  if (upgraded && lesson.pillarId === 'openings') {
+  if (lesson.pillarId === 'openings') {
     expect(decisions.size, `${lesson.id}: too few distinct decision positions`).toBeGreaterThanOrEqual(2);
     expect(lesson.exercises.some(({ branchId }) => branchId !== undefined), `${lesson.id}: no branch exercise`).toBe(true);
   }
   return { lesson, examples };
 }
 
-function validateMistakes(lesson: Lesson, upgraded: boolean) {
-  const mistakeLines = new Set<string>();
+function validateMistakes(lesson: Lesson, allMistakeLines: Set<string>) {
+  let positionalCount = 0;
   for (const mistake of lesson.commonMistakes) {
-    if (typeof mistake === 'string') {
-      expect(upgraded, `${lesson.id}: legacy mistake in upgraded lesson`).toBe(false);
-      assertText(mistake, `${lesson.id}/legacy mistake`);
-      continue;
-    }
     const label = `${lesson.id}/${mistake.id}`;
     assertText(mistake.id, `${label}/id`);
     assertText(mistake.title, `${label}/title`);
@@ -123,14 +94,13 @@ function validateMistakes(lesson: Lesson, upgraded: boolean) {
     expect(mistake, `${label}: positional mistake cannot have a no-board reason`).not.toHaveProperty('withoutBoardReason');
     const { steps } = replayMistake(mistake);
     const key = positionKey(steps[0].fen) + steps.slice(1).map(({ san }) => `/${san}`).join('');
-    expect(mistakeLines.has(key), `${label}: duplicate mistake line`).toBe(false);
-    mistakeLines.add(key);
+    expect(allMistakeLines.has(key), `${label}: duplicate mistake line`).toBe(false);
+    allMistakeLines.add(key);
+    positionalCount++;
   }
-  if (upgraded) {
-    expect(mistakeLines.size, `${lesson.id}: too few positional mistakes`).toBeGreaterThanOrEqual(
-      lesson.pillarId === 'openings' ? 2 : 1
-    );
-  }
+  expect(positionalCount, `${lesson.id}: too few positional mistakes`).toBeGreaterThanOrEqual(
+    lesson.pillarId === 'openings' ? 2 : 1
+  );
 }
 
 function validateCoverage({ lesson, examples }: LessonLines, topics: readonly CurriculumTopic[]) {
@@ -164,11 +134,11 @@ function validateCoverage({ lesson, examples }: LessonLines, topics: readonly Cu
 
 export function validateExpansionContent(
   lessons: readonly Lesson[],
-  upgraded: readonly PillarId[],
   topics: Readonly<Record<string, readonly CurriculumTopic[]>>
 ) {
-  const lines = lessons.map((lesson) => collectLines(lesson, upgraded.includes(lesson.pillarId)));
+  const lines = lessons.map(collectLines);
   const snapshots = new Map<string, string[]>();
+  const allMistakeLines = new Set<string>();
   for (const { lesson, examples } of lines) {
     for (const [id, steps] of examples) {
       for (const [ply, step] of steps.entries()) {
@@ -183,13 +153,11 @@ export function validateExpansionContent(
 
   for (const entry of lines) {
     const { lesson, examples } = entry;
-    const isUpgraded = upgraded.includes(lesson.pillarId);
-    validateMistakes(lesson, isUpgraded);
-    if (isUpgraded) {
-      expect(examples.size, `${lesson.id}: too few teaching examples and branches`).toBeGreaterThanOrEqual(2);
-      expect(lesson.exercises.length, `${lesson.id}: too few exercises`).toBeGreaterThanOrEqual(3);
-      expect(topics[lesson.id]?.length ?? 0, `${lesson.id}: independent topic inventory missing`).toBeGreaterThan(0);
-    }
+    validateMistakes(lesson, allMistakeLines);
+    // FR-015 lets an opening branch serve as the second interactive example.
+    expect(examples.size, `${lesson.id}: too few interactive examples`).toBeGreaterThanOrEqual(2);
+    expect(lesson.exercises.length, `${lesson.id}: too few exercises`).toBeGreaterThanOrEqual(3);
+    expect(topics[lesson.id]?.length ?? 0, `${lesson.id}: independent topic inventory missing`).toBeGreaterThan(0);
     validateCoverage(entry, topics[lesson.id] ?? []);
 
     const exercisePositions = new Set<string>();
@@ -197,11 +165,7 @@ export function validateExpansionContent(
       const position = positionKey(exercise.fen);
       expect(exercisePositions.has(position), `${lesson.id}/${exercise.id}: duplicate exercise position`).toBe(false);
       exercisePositions.add(position);
-      const exception = isUpgraded ? undefined : legacyOverlaps[exercise.id];
-      const matches = (snapshots.get(position) ?? []).filter((snapshot) =>
-        exception?.position !== position || !exception.snapshots.includes(snapshot)
-      );
-      expect(matches, `${lesson.id}/${exercise.id}: exercise overlaps an example or branch snapshot`).toEqual([]);
+      expect(snapshots.get(position) ?? [], `${lesson.id}/${exercise.id}: exercise overlaps an example or branch snapshot`).toEqual([]);
     }
   }
 

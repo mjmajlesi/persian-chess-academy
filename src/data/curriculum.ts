@@ -1,14 +1,13 @@
 import type { Lesson, PillarId } from '../types/chess-content';
 
-export const PILLAR_RELEASE_ORDER = ['openings', 'tactics', 'strategy', 'endgames'] as const;
-export const UPGRADED_PILLARS: readonly PillarId[] = ['openings', 'tactics', 'strategy'];
+export const PILLAR_RELEASE_ORDER = ['openings', 'tactics', 'strategy', 'endgames'] as const satisfies readonly PillarId[];
 
 export interface CurriculumTopic {
   id: string;
   title: string;
 }
 
-// Each approved pillar adds its fixed topic inventory, independently of lesson activity tags.
+// The topic inventory is independent of the evidence attached to each lesson.
 export const REQUIRED_TOPICS: Readonly<Record<string, readonly CurriculumTopic[]>> = {
   'openings-center-and-development': [
     { id: 'center-control', title: 'کنترل مرکز در حرکت‌های آغازین' },
@@ -136,16 +135,59 @@ export const REQUIRED_TOPICS: Readonly<Record<string, readonly CurriculumTopic[]
   'strategy-space-prophylaxis-attack': [
     { id: 'space-and-prophylaxis', title: 'فضای بیشتر و پیشگیری' },
     { id: 'exchange-sacrifice-and-attack', title: 'قربانی کیفیت با جبران عینی و حمله به شاه' }
+  ],
+  'endgames-two-rooks-mate': [
+    { id: 'ladder-mate', title: 'مات نردبانی و بستن راه فرار' },
+    { id: 'rook-under-attack', title: 'جابه‌جایی رخ هنگامی که شاه به آن حمله می‌کند' }
+  ],
+  'endgames-queen-mate': [
+    { id: 'queen-box', title: 'کوچک‌کردن حصار وزیر' },
+    { id: 'queen-king-support', title: 'نزدیک کردن شاه برای حمایت' },
+    { id: 'queen-mate-vs-stalemate', title: 'فرق مات و پات' }
+  ],
+  'endgames-rook-mate': [
+    { id: 'king-rook-cooperation', title: 'همکاری شاه و رخ برای آماده‌سازی مات' },
+    { id: 'rook-vs-passed-pawn', title: 'مهار پیادهٔ رونده قبل از اجرای مات' }
+  ],
+  'endgames-opposition': [
+    { id: 'direct-opposition', title: 'تقابل مستقیم' },
+    { id: 'distant-opposition', title: 'تبدیل تقابل دور به مستقیم' },
+    { id: 'king-penetration', title: 'نفوذ پس از کنار رفتن شاه' }
+  ],
+  'endgames-pawn-square': [
+    { id: 'square-boundary', title: 'مرز قانون مربع و نوبت حرکت' },
+    { id: 'initial-double-step', title: 'اثر پیشروی دوخانه‌ای' },
+    { id: 'queen-vs-pawn', title: 'وزیر در برابر پیادهٔ نزدیک ترفیع و دفاع پات' }
+  ],
+  'endgames-key-squares': [
+    { id: 'key-square-boundary', title: 'مرز خانهٔ کلیدی و خانهٔ مجاور آن' },
+    { id: 'triangulation', title: 'مثلث‌سازی' },
+    { id: 'zugzwang-and-reserve', title: 'زوگزوانگ با حرکت ذخیره' }
+  ],
+  'endgames-lucena': [
+    { id: 'lucena-bridge', title: 'شاه بریده‌شده و ساختن پل' },
+    { id: 'lucena-alternative-defense', title: 'نوبت مدافع و کیش جایگزین' },
+    { id: 'lucena-premature-block', title: 'تشخیص زمان نامناسب برای پوشاندن کیش' }
+  ],
+  'endgames-rook-draws': [
+    { id: 'philidor-third-rank', title: 'فیلیپدور: دفاع ردیف سوم و کیش از پشت' },
+    { id: 'vancura-side-checks', title: 'وانچورا: کیش از پهلو مقابل پیادهٔ کناری' },
+    { id: 'rook-behind-passer', title: 'رخ پشت پیادهٔ رونده و استثنای سد از جلو' }
+  ],
+  'endgames-minor-piece-fortress': [
+    { id: 'same-color-bishops', title: 'فیل‌های هم‌رنگ' },
+    { id: 'opposite-color-bishops', title: 'فیل‌های ناهم‌رنگ' },
+    { id: 'knight-versus-bishop', title: 'اسب در برابر فیل' },
+    { id: 'wrong-bishop-fortress', title: 'قلعهٔ دفاعی شاه با فیل نادرست و پیادهٔ کناری' }
   ]
 };
 
 export function getActivityIds(lesson: Lesson): string[] {
-  const mistakes = lesson.commonMistakes.flatMap((mistake) => typeof mistake === 'string' ? [] : [mistake.id]);
   return [
     ...lesson.examples.map(({ id }) => id),
     ...(lesson.openingBranches ?? []).map(({ id }) => id),
     ...lesson.exercises.map(({ id }) => id),
-    ...mistakes,
+    ...lesson.commonMistakes.map(({ id }) => id),
     ...(lesson.activities ?? []).map(({ id }) => id)
   ];
 }
