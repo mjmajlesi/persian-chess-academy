@@ -407,3 +407,52 @@ describe('curriculum expansion gate', () => {
     expect(getPracticalActivityPath({ lessonId: 'unpublished', activityId: 'practice-anchor' })).toBeNull();
   });
 });
+
+describe('audited tactics', () => {
+  it('keeps the knight safe against every legal reply to the safety fork', () => {
+    const exercise = ALL_LESSONS.flatMap(({ exercises }) => exercises)
+      .find(({ id }) => id === 'tactics-fork-quiz-3')!;
+    const afterFork = loadPosition(exercise.fen);
+    afterFork.move(exercise.solutions[0], { strict: true });
+
+    expect(afterFork.moves().sort()).toEqual(['Kd7', 'Kd8', 'Ke7', 'Kf8']);
+    for (const reply of afterFork.moves()) {
+      const line = loadPosition(afterFork.fen());
+      line.move(reply, { strict: true });
+      expect(line.move({ from: 'd6', to: 'b7' }).captured).toBe('p');
+      expect(line.moves({ verbose: true }).some(({ to }) => to === 'b7')).toBe(false);
+    }
+  });
+
+  it('checks every reply to the removal of the rook defender', () => {
+    const lesson = ALL_LESSONS.find(({ id }) => id === 'tactics-tactical-motifs')!;
+    const example = lesson.examples.find(({ id }) => id === 'tactics-motifs-ex-1')!;
+    const afterRemoval = loadPosition(example.fen);
+    afterRemoval.move(example.moves[0].san, { strict: true });
+
+    expect(afterRemoval.moves().sort()).toEqual(['Ka7', 'Kb8']);
+    for (const reply of afterRemoval.moves()) {
+      const line = loadPosition(afterRemoval.fen());
+      line.move(reply, { strict: true });
+      expect(line.move({ from: 'd1', to: 'd8' }).captured).toBe('r');
+      expect(line.moves({ verbose: true }).some(({ to }) => to === 'd8')).toBe(false);
+    }
+
+    const exercise = lesson.exercises.find(({ id }) => id === 'tactics-motifs-quiz-3')!;
+    const quiz = loadPosition(exercise.fen);
+    quiz.move(exercise.solutions[0], { strict: true });
+    expect(quiz.moves()).toEqual(['Kb8']);
+    quiz.move('Kb8', { strict: true });
+    quiz.move('Qxd8#', { strict: true });
+    expect(quiz.isCheckmate()).toBe(true);
+  });
+
+  it('ends the intermediate-move example in actual mate with the rook protected', () => {
+    const example = ALL_LESSONS.flatMap(({ examples }) => examples)
+      .find(({ id }) => id === 'tactics-advanced-ex-1')!;
+    const { chess } = replayLine(example);
+    expect(chess.history().at(-1)).toBe('Re8#');
+    expect(chess.isAttacked('e8', 'w')).toBe(true);
+    expect(chess.isCheckmate()).toBe(true);
+  });
+});
